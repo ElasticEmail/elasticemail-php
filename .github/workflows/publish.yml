@@ -1,0 +1,71 @@
+name: Check Packagist
+
+# Packagist publishes by itself: its GitHub hook on this repo picks up every new tag. This workflow only
+# checks that the tag's version shows up there, so a missing or broken hook fails visibly. Runs when a
+# GitHub release is published, or manually for an existing tag. A reviewer approves the run in
+# environment "release".
+# Copied from dev/public-sdk-pipelines github-workflows/php/publish.yml: change it there.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to publish, e.g. 4.5.0"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash # bash -eo pipefail: a failing command in a pipe fails the step
+
+concurrency:
+  group: publish-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: release
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Check the tag
+        run: |
+          if ! [[ "$TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::'$TAG' is not a release tag (expected e.g. 4.5.0)"
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          persist-credentials: false
+
+      - name: Check the tag matches VERSION
+        run: |
+          version="${TAG#v}"
+          file_version="$(tr -d '[:space:]' < VERSION)"
+          if [ "$file_version" != "$version" ]; then
+            echo "::error::VERSION says $file_version, the tag is $TAG"
+            exit 1
+          fi
+          echo "PKG_VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Wait for Packagist to list the version
+        run: |
+          url="https://repo.packagist.org/p2/elasticemail/elasticemail-php.json"
+          for attempt in $(seq 1 20); do
+            if curl -sSf "$url" | jq -e --arg v "$PKG_VERSION" \
+                 '.packages["elasticemail/elasticemail-php"] | any(.version == $v)' > /dev/null; then
+              echo "Packagist lists elasticemail/elasticemail-php $PKG_VERSION"
+              exit 0
+            fi
+            echo "attempt $attempt: not listed yet"
+            sleep 30
+          done
+          echo "::error::Packagist does not list $PKG_VERSION after 10 minutes. Check the Packagist GitHub hook, or press Update on https://packagist.org/packages/elasticemail/elasticemail-php"
+          exit 1
