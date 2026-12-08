@@ -1,0 +1,18 @@
+# Files OpenAPI Generator must never create or overwrite in this SDK repo.
+# scripts/generate.py copies this file to <repo>/.openapi-generator-ignore before generating.
+# Hand-written files:
+README.md
+CONTRIBUTING.md
+CODE_OF_CONDUCT.md
+SECURITY.md
+LICENSE
+.github/**
+.gitlab-ci.yml
+.gitignore
+examples/**
+.openapi-generator-ignore
+VERSION
+# Generator boilerplate the repos do not ship
+git_push.sh
+.travis.yml
+appveyor.yml

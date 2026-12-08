@@ -1,5 +1,7 @@
 # ElasticEmail\FilesApi
 
+Manage the files on your account to be used as attachments in your email, templates, etc.
+
 All URIs are relative to https://api.elasticemail.com/v4, except if the operation defines another base path.
 
 | Method | HTTP request | Description |

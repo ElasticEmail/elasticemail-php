@@ -1,4 +1,4 @@
-# # EmailValidationStatus
+# EmailValidationStatus
 
 ## Properties
 

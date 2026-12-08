@@ -1,4 +1,4 @@
-# # CampaignOptions
+# CampaignOptions
 
 ## Properties
 

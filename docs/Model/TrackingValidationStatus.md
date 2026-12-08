@@ -1,4 +1,4 @@
-# # TrackingValidationStatus
+# TrackingValidationStatus
 
 ## Properties
 

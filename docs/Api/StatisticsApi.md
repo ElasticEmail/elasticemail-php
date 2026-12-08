@@ -1,5 +1,7 @@
 # ElasticEmail\StatisticsApi
 
+Methods to check logs of your campaigns
+
 All URIs are relative to https://api.elasticemail.com/v4, except if the operation defines another base path.
 
 | Method | HTTP request | Description |

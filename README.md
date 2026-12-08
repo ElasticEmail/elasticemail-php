@@ -70,7 +70,7 @@ Or add it to your `composer.json`:
 ```json
 {
   "require": {
-    "elasticemail/elasticemail-php": "^4.4"
+    "elasticemail/elasticemail-php": "^4.5"
   }
 }
 ```
@@ -282,13 +282,15 @@ This repository also includes short snippets for common tasks in [`examples/func
 ## API reference
 
 <!-- BEGIN GENERATED:api-reference -->
-All URIs are relative to `https://api.elasticemail.com/v4`. The SDK covers **115 endpoints** across 16 API classes: `CampaignsApi`, `ContactsApi`, `DomainsApi`, `EmailsApi`, `EventsApi`, `FilesApi`, `InboundRouteApi`, `ListsApi`, `SecurityApi`, `SegmentsApi`, `StatisticsApi`, `SubAccountsApi`, `SuppressionsApi`, `TemplatesApi`, `VerificationsApi` and `WebhookApi`.
+All URIs are relative to `https://api.elasticemail.com/v4`. The SDK covers **117 endpoints** across 18 API classes: `AccountApi`, `AccountsApi`, `CampaignsApi`, `ContactsApi`, `DomainsApi`, `EmailsApi`, `EventsApi`, `FilesApi`, `InboundRouteApi`, `ListsApi`, `SecurityApi`, `SegmentsApi`, `StatisticsApi`, `SubAccountsApi`, `SuppressionsApi`, `TemplatesApi`, `VerificationsApi` and `WebhookApi`.
 
 <details>
 <summary><strong>Show all endpoints</strong></summary>
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
+*AccountApi* | [**accountGet**](docs/Api/AccountApi.md#accountget) | **GET** /account | Load Account
+*AccountsApi* | [**accountsGet**](docs/Api/AccountsApi.md#accountsget) | **GET** /accounts | Load Available Accounts
 *CampaignsApi* | [**campaignsAutomationByNameTriggerPost**](docs/Api/CampaignsApi.md#campaignsautomationbynametriggerpost) | **POST** /campaigns/automation/{name}/trigger | Trigger Automation for Contact
 *CampaignsApi* | [**campaignsByNameDelete**](docs/Api/CampaignsApi.md#campaignsbynamedelete) | **DELETE** /campaigns/{name} | Delete Campaign
 *CampaignsApi* | [**campaignsByNameGet**](docs/Api/CampaignsApi.md#campaignsbynameget) | **GET** /campaigns/{name} | Load Campaign
@@ -412,14 +414,18 @@ Class | Method | HTTP request | Description
 
 <!-- BEGIN GENERATED:models -->
 <details>
-<summary><strong>Show all 99 models</strong></summary>
+<summary><strong>Show all 108 models</strong></summary>
 
 - [AccessLevel](docs/Model/AccessLevel.md)
+- [Account](docs/Model/Account.md)
 - [AccountStatusEnum](docs/Model/AccountStatusEnum.md)
+- [AccountSummary](docs/Model/AccountSummary.md)
 - [ApiKey](docs/Model/ApiKey.md)
 - [ApiKeyPayload](docs/Model/ApiKeyPayload.md)
+- [BillingDetails](docs/Model/BillingDetails.md)
 - [BodyContentType](docs/Model/BodyContentType.md)
 - [BodyPart](docs/Model/BodyPart.md)
+- [BrandingDetails](docs/Model/BrandingDetails.md)
 - [Campaign](docs/Model/Campaign.md)
 - [CampaignOptions](docs/Model/CampaignOptions.md)
 - [CampaignRecipient](docs/Model/CampaignRecipient.md)
@@ -464,9 +470,11 @@ Class | Method | HTTP request | Description
 - [ExportFileFormats](docs/Model/ExportFileFormats.md)
 - [ExportLink](docs/Model/ExportLink.md)
 - [ExportStatus](docs/Model/ExportStatus.md)
+- [FeatureDetails](docs/Model/FeatureDetails.md)
 - [FileInfo](docs/Model/FileInfo.md)
 - [FilePayload](docs/Model/FilePayload.md)
 - [FileUploadResult](docs/Model/FileUploadResult.md)
+- [IdentityDetails](docs/Model/IdentityDetails.md)
 - [InboundPayload](docs/Model/InboundPayload.md)
 - [InboundRoute](docs/Model/InboundRoute.md)
 - [InboundRouteActionType](docs/Model/InboundRouteActionType.md)
@@ -482,9 +490,11 @@ Class | Method | HTTP request | Description
 - [NewApiKey](docs/Model/NewApiKey.md)
 - [NewSmtpCredentials](docs/Model/NewSmtpCredentials.md)
 - [Options](docs/Model/Options.md)
+- [ProfileDetails](docs/Model/ProfileDetails.md)
 - [RecipientEvent](docs/Model/RecipientEvent.md)
 - [Segment](docs/Model/Segment.md)
 - [SegmentPayload](docs/Model/SegmentPayload.md)
+- [SendingDetails](docs/Model/SendingDetails.md)
 - [SmtpCredentials](docs/Model/SmtpCredentials.md)
 - [SmtpCredentialsPayload](docs/Model/SmtpCredentialsPayload.md)
 - [SortOrderItem](docs/Model/SortOrderItem.md)
@@ -505,6 +515,7 @@ Class | Method | HTTP request | Description
 - [TrackingType](docs/Model/TrackingType.md)
 - [TrackingValidationStatus](docs/Model/TrackingValidationStatus.md)
 - [TransactionalRecipient](docs/Model/TransactionalRecipient.md)
+- [UsageDetails](docs/Model/UsageDetails.md)
 - [Utm](docs/Model/Utm.md)
 - [VerificationFileResult](docs/Model/VerificationFileResult.md)
 - [VerificationFileResultDetails](docs/Model/VerificationFileResultDetails.md)
@@ -533,8 +544,8 @@ The SDK follows the Elastic Email API v4. Package versions and release notes are
 <summary>Build details</summary>
 
 - API version: 4.0.0
-- SDK version: 4.4.0
-- Generator version: 7.11.0
+- SDK version: 4.5.0
+- Generator version: 7.27.0
 - Build package: `org.openapitools.codegen.languages.PhpClientCodegen`
 
 </details>

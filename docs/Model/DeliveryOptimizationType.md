@@ -1,4 +1,4 @@
-# # DeliveryOptimizationType
+# DeliveryOptimizationType
 
 ## Properties
 

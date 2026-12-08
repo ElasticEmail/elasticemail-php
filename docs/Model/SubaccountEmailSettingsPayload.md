@@ -1,4 +1,4 @@
-# # SubaccountEmailSettingsPayload
+# SubaccountEmailSettingsPayload
 
 ## Properties
 

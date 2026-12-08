@@ -1,4 +1,4 @@
-# # EmailView
+# EmailView
 
 ## Properties
 

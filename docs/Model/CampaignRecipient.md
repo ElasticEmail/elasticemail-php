@@ -1,4 +1,4 @@
-# # CampaignRecipient
+# CampaignRecipient
 
 ## Properties
 

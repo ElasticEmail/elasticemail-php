@@ -1,4 +1,4 @@
-# # ApiKeyPayload
+# ApiKeyPayload
 
 ## Properties
 

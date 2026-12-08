@@ -1,4 +1,4 @@
-# # SubaccountSettingsInfoPayload
+# SubaccountSettingsInfoPayload
 
 ## Properties
 

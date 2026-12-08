@@ -1,6 +1,6 @@
 {
     "name": "elasticemail/elasticemail-php",
-    "version": "4.4.0",
+    "version": "4.5.0",
     "description": "The PHP library for the Elastic Email REST API. This API is based on the REST API architecture, allowing the user to easily manage their data with this resource-based approach. To start using this API, you will need your Access Token. Remember to keep it safe.",
     "keywords": [
         "openapitools",
@@ -20,16 +20,17 @@
         }
     ],
     "require": {
-        "php": "^7.3 || ^8.0",
+        "php": "^8.1",
         "ext-curl": "*",
         "ext-json": "*",
         "ext-mbstring": "*",
-        "guzzlehttp/guzzle": "^7.3",
-        "guzzlehttp/psr7": "^1.7 || ^2.0"
+        "guzzlehttp/guzzle": "^7.3 || ^8.0",
+        "guzzlehttp/psr7": "^1.7 || ^2.0 || ^3.0",
+        "psr/http-client": "^1.0"
     },
     "require-dev": {
         "phpunit/phpunit": "^8.0 || ^9.0",
-        "friendsofphp/php-cs-fixer": "^2.12"
+        "friendsofphp/php-cs-fixer": "^3.5"
     },
     "autoload": {
         "psr-4": { "ElasticEmail\\" : "lib/" }

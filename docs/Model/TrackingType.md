@@ -1,4 +1,4 @@
-# # TrackingType
+# TrackingType
 
 ## Properties
 

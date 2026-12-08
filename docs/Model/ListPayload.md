@@ -1,4 +1,4 @@
-# # ListPayload
+# ListPayload
 
 ## Properties
 

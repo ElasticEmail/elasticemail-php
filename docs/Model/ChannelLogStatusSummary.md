@@ -1,4 +1,4 @@
-# # ChannelLogStatusSummary
+# ChannelLogStatusSummary
 
 ## Properties
 

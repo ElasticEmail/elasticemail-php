@@ -1,5 +1,7 @@
 # ElasticEmail\ContactsApi
 
+Methods used to manage your Contacts.
+
 All URIs are relative to https://api.elasticemail.com/v4, except if the operation defines another base path.
 
 | Method | HTTP request | Description |
@@ -354,10 +356,10 @@ $apiInstance = new ElasticEmail\Api\ContactsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$file_format = new \ElasticEmail\Model\ExportFileFormats(); // \ElasticEmail\Model\ExportFileFormats | Format of the exported file
+$file_format = new \ElasticEmail\Model\\ElasticEmail\Model\ExportFileFormats(); // \ElasticEmail\Model\ExportFileFormats | Format of the exported file
 $rule = Status%20=%20Engaged; // string | Query used for filtering.
-$emails = ["["mail@contact.com,mail1@contact.com,mail2@contact.com"]"]; // string[] | Comma delimited list of contact emails
-$compression_format = new \ElasticEmail\Model\CompressionFormat(); // \ElasticEmail\Model\CompressionFormat | FileResponse compression format. None or Zip.
+$emails = ["mail@contact.com,mail1@contact.com,mail2@contact.com"]; // string[] | Comma delimited list of contact emails
+$compression_format = new \ElasticEmail\Model\\ElasticEmail\Model\CompressionFormat(); // \ElasticEmail\Model\CompressionFormat | FileResponse compression format. None or Zip.
 $file_name = filename.txt; // string | Name of your file including extension.
 
 try {
@@ -490,7 +492,7 @@ $apiInstance = new ElasticEmail\Api\ContactsApi(
 );
 $list_name = 'list_name_example'; // string | Name of an existing list to add these contacts to
 $encoding_name = 'encoding_name_example'; // string | In what encoding the file is uploaded
-$file_url = 'file_url_example'; // string | Optional url of csv to import
+$file_url = 'file_url_example'; // string | Optional http or https URL of a CSV file to import. It must lead to a public internet address, not a private, loopback or other internal one.
 $file = '/path/to/file.txt'; // \SplFileObject
 
 try {
@@ -506,7 +508,7 @@ try {
 | ------------- | ------------- | ------------- | ------------- |
 | **list_name** | **string**| Name of an existing list to add these contacts to | [optional] |
 | **encoding_name** | **string**| In what encoding the file is uploaded | [optional] |
-| **file_url** | **string**| Optional url of csv to import | [optional] |
+| **file_url** | **string**| Optional http or https URL of a CSV file to import. It must lead to a public internet address, not a private, loopback or other internal one. | [optional] |
 | **file** | **\SplFileObject****\SplFileObject**|  | [optional] |
 
 ### Return type

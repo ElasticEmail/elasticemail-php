@@ -1,4 +1,4 @@
-# # BodyContentType
+# BodyContentType
 
 ## Properties
 

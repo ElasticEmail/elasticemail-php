@@ -1,4 +1,4 @@
-# # SplitOptimizationType
+# SplitOptimizationType
 
 ## Properties
 

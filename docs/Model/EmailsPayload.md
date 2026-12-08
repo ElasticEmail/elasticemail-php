@@ -1,4 +1,4 @@
-# # EmailsPayload
+# EmailsPayload
 
 ## Properties
 

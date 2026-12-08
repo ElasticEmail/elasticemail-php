@@ -1,4 +1,4 @@
-# # VerificationFileResult
+# VerificationFileResult
 
 ## Properties
 

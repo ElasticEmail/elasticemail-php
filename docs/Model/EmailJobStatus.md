@@ -1,4 +1,4 @@
-# # EmailJobStatus
+# EmailJobStatus
 
 ## Properties
 

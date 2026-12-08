@@ -1,4 +1,4 @@
-# # DomainOwner
+# DomainOwner
 
 ## Properties
 

@@ -1,4 +1,4 @@
-# # Suppression
+# Suppression
 
 ## Properties
 

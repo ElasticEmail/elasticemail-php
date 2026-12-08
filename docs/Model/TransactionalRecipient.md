@@ -1,4 +1,4 @@
-# # TransactionalRecipient
+# TransactionalRecipient
 
 ## Properties
 

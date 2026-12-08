@@ -1,4 +1,4 @@
-# # MessageCategory
+# MessageCategory
 
 ## Properties
 

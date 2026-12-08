@@ -1,4 +1,4 @@
-# # FileUploadResult
+# FileUploadResult
 
 ## Properties
 

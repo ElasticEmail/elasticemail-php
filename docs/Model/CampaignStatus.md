@@ -1,4 +1,4 @@
-# # CampaignStatus
+# CampaignStatus
 
 ## Properties
 

@@ -1,4 +1,4 @@
-# # SmtpCredentials
+# SmtpCredentials
 
 ## Properties
 

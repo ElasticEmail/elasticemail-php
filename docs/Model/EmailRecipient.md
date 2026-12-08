@@ -1,4 +1,4 @@
-# # EmailRecipient
+# EmailRecipient
 
 ## Properties
 

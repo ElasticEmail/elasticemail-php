@@ -1,4 +1,4 @@
-# # ExportFileFormats
+# ExportFileFormats
 
 ## Properties
 
