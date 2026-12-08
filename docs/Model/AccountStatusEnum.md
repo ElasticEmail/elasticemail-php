@@ -1,4 +1,4 @@
-# # AccountStatusEnum
+# AccountStatusEnum
 
 ## Properties
 

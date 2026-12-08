@@ -1,4 +1,4 @@
-# # SubAccountInfo
+# SubAccountInfo
 
 ## Properties
 

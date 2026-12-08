@@ -1,4 +1,4 @@
-# # DKIMRecord
+# DKIMRecord
 
 ## Properties
 

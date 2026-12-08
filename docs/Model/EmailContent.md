@@ -1,4 +1,4 @@
-# # EmailContent
+# EmailContent
 
 ## Properties
 

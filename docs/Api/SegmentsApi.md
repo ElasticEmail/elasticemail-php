@@ -1,5 +1,7 @@
 # ElasticEmail\SegmentsApi
 
+Manages your segments - dynamically created lists of contacts. Help for building a segment rule can be found here: https://help.elasticemail.com/en/articles/5162182-segment-rules
+
 All URIs are relative to https://api.elasticemail.com/v4, except if the operation defines another base path.
 
 | Method | HTTP request | Description |

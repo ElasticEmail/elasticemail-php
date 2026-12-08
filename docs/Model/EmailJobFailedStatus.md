@@ -1,4 +1,4 @@
-# # EmailJobFailedStatus
+# EmailJobFailedStatus
 
 ## Properties
 

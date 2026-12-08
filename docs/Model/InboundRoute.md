@@ -1,4 +1,4 @@
-# # InboundRoute
+# InboundRoute
 
 ## Properties
 

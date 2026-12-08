@@ -1,4 +1,4 @@
-# # ListUpdatePayload
+# ListUpdatePayload
 
 ## Properties
 

@@ -1,4 +1,4 @@
-# # DomainData
+# DomainData
 
 ## Properties
 

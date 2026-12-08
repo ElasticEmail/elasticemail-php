@@ -1,4 +1,4 @@
-# # SubaccountSettingsInfo
+# SubaccountSettingsInfo
 
 ## Properties
 

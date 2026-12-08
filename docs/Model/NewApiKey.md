@@ -1,4 +1,4 @@
-# # NewApiKey
+# NewApiKey
 
 ## Properties
 

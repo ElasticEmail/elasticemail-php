@@ -1,4 +1,4 @@
-# # CertificateValidationStatus
+# CertificateValidationStatus
 
 ## Properties
 

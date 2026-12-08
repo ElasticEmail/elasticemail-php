@@ -1,4 +1,4 @@
-# # EventsOrderBy
+# EventsOrderBy
 
 ## Properties
 

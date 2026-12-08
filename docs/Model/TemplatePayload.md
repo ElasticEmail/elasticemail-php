@@ -1,4 +1,4 @@
-# # TemplatePayload
+# TemplatePayload
 
 ## Properties
 

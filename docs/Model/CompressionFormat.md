@@ -1,4 +1,4 @@
-# # CompressionFormat
+# CompressionFormat
 
 ## Properties
 

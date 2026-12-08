@@ -1,4 +1,4 @@
-# # DomainUpdatePayload
+# DomainUpdatePayload
 
 ## Properties
 

@@ -1,4 +1,4 @@
-# # ConsentData
+# ConsentData
 
 ## Properties
 

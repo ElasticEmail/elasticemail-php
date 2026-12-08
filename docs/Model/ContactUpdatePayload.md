@@ -1,4 +1,4 @@
-# # ContactUpdatePayload
+# ContactUpdatePayload
 
 ## Properties
 

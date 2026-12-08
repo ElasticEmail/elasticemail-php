@@ -1,4 +1,4 @@
-# # ContactStatus
+# ContactStatus
 
 ## Properties
 

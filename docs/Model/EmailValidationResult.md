@@ -1,4 +1,4 @@
-# # EmailValidationResult
+# EmailValidationResult
 
 ## Properties
 

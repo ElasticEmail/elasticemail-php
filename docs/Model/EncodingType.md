@@ -1,4 +1,4 @@
-# # EncodingType
+# EncodingType
 
 ## Properties
 

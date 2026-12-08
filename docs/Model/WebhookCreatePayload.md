@@ -1,4 +1,4 @@
-# # WebhookCreatePayload
+# WebhookCreatePayload
 
 ## Properties
 

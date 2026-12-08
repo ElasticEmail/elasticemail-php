@@ -1,4 +1,4 @@
-# # SegmentPayload
+# SegmentPayload
 
 ## Properties
 

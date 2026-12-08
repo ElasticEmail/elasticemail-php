@@ -1,4 +1,4 @@
-# # WebhookDeliveryMethod
+# WebhookDeliveryMethod
 
 ## Properties
 

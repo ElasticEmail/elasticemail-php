@@ -1,4 +1,4 @@
-# # BodyPart
+# BodyPart
 
 ## Properties
 

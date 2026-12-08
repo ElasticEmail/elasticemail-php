@@ -1,4 +1,4 @@
-# # SplitOptions
+# SplitOptions
 
 ## Properties
 

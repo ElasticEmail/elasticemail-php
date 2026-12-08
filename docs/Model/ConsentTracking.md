@@ -1,4 +1,4 @@
-# # ConsentTracking
+# ConsentTracking
 
 ## Properties
 

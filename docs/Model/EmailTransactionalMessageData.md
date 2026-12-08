@@ -1,4 +1,4 @@
-# # EmailTransactionalMessageData
+# EmailTransactionalMessageData
 
 ## Properties
 

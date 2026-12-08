@@ -1,4 +1,4 @@
-# # LogStatusSummary
+# LogStatusSummary
 
 ## Properties
 

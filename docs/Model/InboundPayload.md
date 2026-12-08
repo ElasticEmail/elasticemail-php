@@ -1,4 +1,4 @@
-# # InboundPayload
+# InboundPayload
 
 ## Properties
 

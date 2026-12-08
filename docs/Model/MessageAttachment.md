@@ -1,4 +1,4 @@
-# # MessageAttachment
+# MessageAttachment
 
 ## Properties
 

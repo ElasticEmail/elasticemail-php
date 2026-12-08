@@ -1,4 +1,4 @@
-# # LogJobStatus
+# LogJobStatus
 
 ## Properties
 

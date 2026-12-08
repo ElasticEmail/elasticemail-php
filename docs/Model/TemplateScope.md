@@ -1,4 +1,4 @@
-# # TemplateScope
+# TemplateScope
 
 ## Properties
 

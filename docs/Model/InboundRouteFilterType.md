@@ -1,4 +1,4 @@
-# # InboundRouteFilterType
+# InboundRouteFilterType
 
 ## Properties
 

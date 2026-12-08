@@ -1,4 +1,4 @@
-# # ContactSource
+# ContactSource
 
 ## Properties
 

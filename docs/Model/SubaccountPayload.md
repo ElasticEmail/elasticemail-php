@@ -1,4 +1,4 @@
-# # SubaccountPayload
+# SubaccountPayload
 
 ## Properties
 

@@ -1,4 +1,4 @@
-# # VerificationStatus
+# VerificationStatus
 
 ## Properties
 
