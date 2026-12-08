@@ -85,7 +85,7 @@ require_once __DIR__ . '/vendor/autoload.php';
 ## Quick start
 
 > [!IMPORTANT]
-> Elastic Email only sends from verified domains. Before your first send, [verify your sending domain](https://help.elasticemail.com/en/articles/4934400-how-to-verify-your-domain) and use an address on that domain as the sender.
+> Elastic Email only sends from verified domains. Before your first send, [verify your sending domain](https://docs.elasticemail.com/docs/verify-domain) and use an address on that domain as the sender.
 
 ### Configure the client
 
@@ -138,7 +138,7 @@ try {
 }
 ```
 
-The `from` address must use a domain you've [verified in your Elastic Email account](https://help.elasticemail.com/en/articles/4934400-how-to-verify-your-domain).
+The `from` address must use a domain you've [verified in your Elastic Email account](https://docs.elasticemail.com/docs/verify-domain).
 
 ### Retry a send safely (Idempotency-Key)
 
