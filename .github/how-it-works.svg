@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>How Elastic Email connects to your code</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0a7bbb"/>
+    </marker>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="1199" height="519" rx="16" fill="#ffffff" stroke="#d0d7de"/>
+
+  <!-- Left column: your side -->
+  <text x="60" y="58" font-size="15" font-weight="600" fill="#57606a" letter-spacing="1">YOUR SIDE</text>
+
+  <rect x="60" y="80" width="300" height="110" rx="12" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="84" y="118" font-size="20" font-weight="600" fill="#1f2328">Your app</text>
+  <text x="84" y="146" font-size="15" fill="#57606a">Python, Node, Go, C#, Java, PHP …</text>
+  <text x="84" y="170" font-size="15" fill="#57606a">with this SDK</text>
+
+  <rect x="60" y="220" width="300" height="110" rx="12" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="84" y="258" font-size="20" font-weight="600" fill="#1f2328">AI agent</text>
+  <text x="84" y="286" font-size="15" fill="#57606a">Claude, Cursor, VS Code</text>
+  <text x="84" y="310" font-size="15" fill="#57606a">or any MCP client</text>
+
+  <rect x="60" y="360" width="300" height="110" rx="12" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="84" y="398" font-size="20" font-weight="600" fill="#1f2328">Your webhook endpoint</text>
+  <text x="84" y="426" font-size="15" fill="#57606a">gets delivery, open, click</text>
+  <text x="84" y="450" font-size="15" fill="#57606a">and bounce events</text>
+
+  <!-- Middle: Elastic Email -->
+  <rect x="470" y="80" width="330" height="390" rx="14" fill="#eef6fb" stroke="#0a7bbb" stroke-width="2"/>
+  <text x="494" y="116" font-size="20" font-weight="600" fill="#1f2328">Elastic Email</text>
+  <text x="494" y="140" font-size="15" fill="#57606a">one account, one API key</text>
+
+  <rect x="494" y="160" width="282" height="56" rx="8" fill="#ffffff" stroke="#c4def0"/>
+  <text x="512" y="185" font-size="16" font-weight="600" fill="#1f2328">REST API  /v4</text>
+  <text x="512" y="205" font-size="14" fill="#57606a">api.elasticemail.com</text>
+
+  <rect x="494" y="230" width="282" height="56" rx="8" fill="#ffffff" stroke="#c4def0"/>
+  <text x="512" y="255" font-size="16" font-weight="600" fill="#1f2328">MCP server</text>
+  <text x="512" y="275" font-size="14" fill="#57606a">mcp.elasticemail.com, 26 tools</text>
+
+  <rect x="494" y="300" width="282" height="56" rx="8" fill="#ffffff" stroke="#c4def0"/>
+  <text x="512" y="325" font-size="16" font-weight="600" fill="#1f2328">Events</text>
+  <text x="512" y="345" font-size="14" fill="#57606a">webhooks and the event log</text>
+
+  <text x="494" y="392" font-size="14" fill="#57606a">Emails, contacts, lists, segments,</text>
+  <text x="494" y="414" font-size="14" fill="#57606a">templates, campaigns, statistics,</text>
+  <text x="494" y="436" font-size="14" fill="#57606a">domains, suppressions, webhooks</text>
+
+  <!-- Right: recipients -->
+  <text x="910" y="58" font-size="15" font-weight="600" fill="#57606a" letter-spacing="1">YOUR RECIPIENTS</text>
+  <rect x="910" y="80" width="240" height="390" rx="12" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="934" y="104" width="44" height="44" rx="10" fill="#0a7bbb"/>
+  <path d="M943 117 h26 v18 h-26 z M943 117 l13 10 l13 -10" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
+  <text x="992" y="133" font-size="20" font-weight="600" fill="#1f2328">Inboxes</text>
+  <text x="934" y="188" font-size="15" fill="#1f2328">Transactional email</text>
+  <text x="934" y="212" font-size="14" fill="#57606a">receipts, password resets</text>
+  <text x="934" y="252" font-size="15" fill="#1f2328">Campaigns</text>
+  <text x="934" y="276" font-size="14" fill="#57606a">newsletters, promotions</text>
+  <text x="934" y="316" font-size="15" fill="#1f2328">Contacts</text>
+  <text x="934" y="340" font-size="14" fill="#57606a">open, click, unsubscribe</text>
+  <text x="934" y="380" font-size="15" fill="#1f2328">Your domain</text>
+  <text x="934" y="404" font-size="14" fill="#57606a">replies routed back to you</text>
+
+  <!-- Arrows -->
+  <line x1="360" y1="135" x2="492" y2="188" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="360" y1="275" x2="492" y2="258" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="494" y1="328" x2="362" y2="412" stroke="#0a7bbb" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow-blue)"/>
+  <line x1="800" y1="275" x2="908" y2="275" stroke="#57606a" stroke-width="2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+
+  <text x="398" y="132" font-size="13" fill="#57606a">calls</text>
+  <text x="380" y="258" font-size="13" fill="#57606a">tool calls</text>
+  <text x="438" y="404" font-size="13" fill="#0a7bbb">events</text>
+</svg>

@@ -259,14 +259,3 @@ lib/Model/WebhookDeliveryMethod.php
 lib/Model/WebhookUpdatePayload.php
 lib/ObjectSerializer.php
 phpunit.xml.dist
-test/Api/AccountApiTest.php
-test/Api/AccountsApiTest.php
-test/Model/AccountSummaryTest.php
-test/Model/AccountTest.php
-test/Model/BillingDetailsTest.php
-test/Model/BrandingDetailsTest.php
-test/Model/FeatureDetailsTest.php
-test/Model/IdentityDetailsTest.php
-test/Model/ProfileDetailsTest.php
-test/Model/SendingDetailsTest.php
-test/Model/UsageDetailsTest.php

@@ -43,14 +43,21 @@ First you need to specify a date range:
 > Find out more by checking our API's documentation: https://elasticemail.com/developers/api-documentation/rest-api#operation/statisticsGet
 
 ```php
-$from = "2022-03-14T12:00:00+01:00";
-$to = "2022-03-17T12:00:00+01:00";
+$from = "2026-11-01T00:00:00";
+$to = "2026-11-30T00:00:00"; // optional
 ```
 
-Create an instance of StatisticsApi that will be used to get basic send statistics.
+Call `statisticsGet` to load the statistics for that range and print the main counters:
 
 ```php
 $response = $apiInstance->statisticsGet($from, $to);
+echo 'Statistics from 2026-11-01 to 2026-11-30', PHP_EOL;
+echo 'Recipients: ', $response->getRecipients(), PHP_EOL;
+echo 'Delivered: ', $response->getDelivered(), PHP_EOL;
+echo 'Opened: ', $response->getOpened(), PHP_EOL;
+echo 'Clicked: ', $response->getClicked(), PHP_EOL;
+echo 'Bounced: ', $response->getBounced(), PHP_EOL;
+echo 'Unsubscribed: ', $response->getUnsubscribed(), PHP_EOL;
 ```
 
 ## The whole code to copy and paste:
@@ -70,11 +77,18 @@ $apiInstance = new ElasticEmail\Api\StatisticsApi(
     $config
 );
 
-$from = "2022-03-14T12:00:00+01:00";
-$to = "2022-03-17T12:00:00+01:00";
+$from = "2026-11-01T00:00:00";
+$to = "2026-11-30T00:00:00"; // optional
 
 try {
     $response = $apiInstance->statisticsGet($from, $to);
+    echo 'Statistics from 2026-11-01 to 2026-11-30', PHP_EOL;
+    echo 'Recipients: ', $response->getRecipients(), PHP_EOL;
+    echo 'Delivered: ', $response->getDelivered(), PHP_EOL;
+    echo 'Opened: ', $response->getOpened(), PHP_EOL;
+    echo 'Clicked: ', $response->getClicked(), PHP_EOL;
+    echo 'Bounced: ', $response->getBounced(), PHP_EOL;
+    echo 'Unsubscribed: ', $response->getUnsubscribed(), PHP_EOL;
 } catch (Exception $e) {
     echo 'Exception when calling StatisticsApi->statisticsGet: ', $e->getMessage(), PHP_EOL;
 }
