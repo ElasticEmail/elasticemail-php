@@ -142,7 +142,8 @@ $idempotencyKey = vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($bytes), 4)
 
 try {
     $response = $apiInstance->emailsTransactionalPost($email_message_data, $idempotencyKey);
-    echo 'TransactionID: ', $response->getTransactionId(), '  Idempotency-Key: ', $idempotencyKey, PHP_EOL;
+    echo 'Email sent. TransactionID: ', $response->getTransactionId(), PHP_EOL;
+    echo 'Idempotency-Key: ', $idempotencyKey, PHP_EOL;
 } catch (Exception $e) {
     echo 'Exception when calling EmailsApi->emailsTransactionalPost: ', $e->getMessage(), PHP_EOL;
 }

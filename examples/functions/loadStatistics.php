@@ -25,12 +25,18 @@ $apiInstance = new ElasticEmail\Api\StatisticsApi(
     $config
 );
 
-$from = "2022-03-14T12:00:00+01:00"; // \DateTime | Starting date for search in YYYY-MM-DDThh:mm:ss format.
-$to = "2022-03-17T12:00:00+01:00"; // \DateTime | Ending date for search in YYYY-MM-DDThh:mm:ss format.
+$from = "2026-11-01T00:00:00"; // \DateTime | Starting date for search in YYYY-MM-DDThh:mm:ss format.
+$to = "2026-11-30T00:00:00"; // \DateTime | Ending date for search in YYYY-MM-DDThh:mm:ss format. Optional.
 
 try {
     $response = $apiInstance->statisticsGet($from, $to);
-    print('<pre>' . print_r( $response, true) . '</pre>');
+    echo 'Statistics from 2026-11-01 to 2026-11-30', PHP_EOL;
+    echo 'Recipients: ', $response->getRecipients(), PHP_EOL;
+    echo 'Delivered: ', $response->getDelivered(), PHP_EOL;
+    echo 'Opened: ', $response->getOpened(), PHP_EOL;
+    echo 'Clicked: ', $response->getClicked(), PHP_EOL;
+    echo 'Bounced: ', $response->getBounced(), PHP_EOL;
+    echo 'Unsubscribed: ', $response->getUnsubscribed(), PHP_EOL;
 } catch (Exception $e) {
     echo 'Exception when calling StatisticsApi->statisticsGet: ', $e->getMessage(), PHP_EOL;
 }
