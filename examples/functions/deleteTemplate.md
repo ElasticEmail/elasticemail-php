@@ -24,7 +24,7 @@ $apiKey = getenv('ELASTICEMAIL_API_KEY');
 if (!$apiKey) {
     throw new RuntimeException('Set the ELASTICEMAIL_API_KEY environment variable');
 }
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', $apiKey);
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', $apiKey);
 ```
 
 Create an instance of TemplatesApi:
@@ -36,7 +36,7 @@ $apiInstance = new ElasticEmail\Api\TemplatesApi(
 );
 ```
 
-> Find out more by checking our API's documentation: https://elasticemail.com/developers/api-documentation/rest-api#operation/templatesByNameDelete
+> Find out more by checking our API's documentation: https://docs.elasticemail.com/docs/api-reference/v5/templates/delete-template
 
 The only thing needed is the template name:
 
@@ -44,10 +44,10 @@ The only thing needed is the template name:
 $name = "My New Template";
 ```
 
-And finally, call `templatesByNameDelete` method from the API to delete the template:
+And finally, call `templatesByTemplatenameDelete` method from the API to delete the template:
 
 ```php
-$apiInstance->templatesByNameDelete($name);
+$apiInstance->templatesByTemplatenameDelete($name);
 ```
 
 ## The whole code to copy and paste:
@@ -60,7 +60,7 @@ if (!$apiKey) {
     throw new RuntimeException('Set the ELASTICEMAIL_API_KEY environment variable');
 }
 
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', $apiKey);
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', $apiKey);
 
 $apiInstance = new ElasticEmail\Api\TemplatesApi(
     new GuzzleHttp\Client(),
@@ -70,9 +70,9 @@ $apiInstance = new ElasticEmail\Api\TemplatesApi(
 $name = "My New Template";
 
 try {
-    $apiInstance->templatesByNameDelete($name);
+    $apiInstance->templatesByTemplatenameDelete($name);
     echo 'Template deleted', PHP_EOL;
-} catch (Exception $e) {
-    echo 'Exception when calling TemplatesApi->templatesByNameDelete: ', $e->getMessage(), PHP_EOL;
+} catch (ElasticEmail\ApiException $e) {
+    echo 'Exception when calling TemplatesApi->templatesByTemplatenameDelete: ', $e->getCode(), ' ', $e->getResponseObject()?->getCode() ?? $e->getMessage(), PHP_EOL;
 }
 ```

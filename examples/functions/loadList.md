@@ -24,7 +24,7 @@ $apiKey = getenv('ELASTICEMAIL_API_KEY');
 if (!$apiKey) {
     throw new RuntimeException('Set the ELASTICEMAIL_API_KEY environment variable');
 }
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', $apiKey);
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', $apiKey);
 ```
 
 Create an instance of StatisticsApi that will be used to get basic send statistics.
@@ -38,11 +38,11 @@ $apiInstance = new ElasticEmail\Api\StatisticsApi(
 
 The only thing needed is a list name.
 
-> Find out more by checking our API's documentation: https://elasticemail.com/developers/api-documentation/rest-api#operation/statisticsChannelsGet
+> Find out more by checking our API's documentation: https://docs.elasticemail.com/docs/api-reference/v5/lists/get-list
 
 ```php
 $name = "My New List";
-$response = $apiInstance->listsByNameGet($name);
+$response = $apiInstance->listsByListnameGet($name);
 ```
 
 ## The whole code to copy and paste:
@@ -55,7 +55,7 @@ if (!$apiKey) {
     throw new RuntimeException('Set the ELASTICEMAIL_API_KEY environment variable');
 }
 
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', $apiKey);
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', $apiKey);
 
 $apiInstance = new ElasticEmail\Api\ListsApi(
     new GuzzleHttp\Client(),
@@ -65,8 +65,8 @@ $apiInstance = new ElasticEmail\Api\ListsApi(
 $name = "My New List";
 
 try {
-    $response = $apiInstance->listsByNameGet($name);
-} catch (Exception $e) {
-    echo 'Exception when calling ListsApi->listsByNameGet: ', $e->getMessage(), PHP_EOL;
+    $response = $apiInstance->listsByListnameGet($name);
+} catch (ElasticEmail\ApiException $e) {
+    echo 'Exception when calling ListsApi->listsByListnameGet: ', $e->getCode(), ' ', $e->getResponseObject()?->getCode() ?? $e->getMessage(), PHP_EOL;
 }
 ```

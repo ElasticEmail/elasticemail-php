@@ -24,7 +24,7 @@ $apiKey = getenv('ELASTICEMAIL_API_KEY');
 if (!$apiKey) {
     throw new RuntimeException('Set the ELASTICEMAIL_API_KEY environment variable');
 }
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', $apiKey);
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', $apiKey);
 ```
 
 Create an instance of CampaignsApi that will be used to delete a campaign.
@@ -46,17 +46,18 @@ Status: define status in which campaign should be created
 Send will be triggered immediately or postponed, depending on given options.
 Because we define Status as Draft, so in this case it will be postponed and campaign will be added to drafts.
 
-> Find out more by checking our API's documentation: https://elasticemail.com/developers/api-documentation/rest-api#operation/campaignsByNamePut
+> Find out more by checking our API's documentation: https://docs.elasticemail.com/docs/api-reference/v5/campaigns/update-campaign
 
 ```php
 $name = "My Campaign 1";
-$campaign = new \ElasticEmail\Model\Campaign([
-    "recipients" => new \ElasticEmail\Model\CampaignRecipient([
+$campaign = new \ElasticEmail\Model\CampaignToSave([
+    "status" => "Draft",
+    "recipients" => new \ElasticEmail\Model\CampaignRecipients([
             "list_names" => ["My Contacts 1"]
     ]),
     "content" => [
-        new \ElasticEmail\Model\CampaignTemplate([
-            "poolname" => "My Custom Pool",
+        new \ElasticEmail\Model\CampaignContent([
+            "pool_name" => "My Custom Pool",
             "from" => "email@domain.com",
             "reply_to" => "email@domain.com",
             "subject" => "New Subject",
@@ -65,7 +66,7 @@ $campaign = new \ElasticEmail\Model\Campaign([
     ],
 ]);
 
-$response = $apiInstance->campaignsByNamePut($name, $campaign);
+$response = $apiInstance->campaignsByCampaignnamePut($name, $campaign);
 ```
 
 ## The whole code to copy and paste:
@@ -78,7 +79,7 @@ if (!$apiKey) {
     throw new RuntimeException('Set the ELASTICEMAIL_API_KEY environment variable');
 }
 
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', $apiKey);
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', $apiKey);
 
 $apiInstance = new ElasticEmail\Api\CampaignsApi(
     new GuzzleHttp\Client(),
@@ -86,13 +87,14 @@ $apiInstance = new ElasticEmail\Api\CampaignsApi(
 );
 
 $name = "My Campaign 1";
-$campaign = new \ElasticEmail\Model\Campaign([
-    "recipients" => new \ElasticEmail\Model\CampaignRecipient([
+$campaign = new \ElasticEmail\Model\CampaignToSave([
+    "status" => "Draft",
+    "recipients" => new \ElasticEmail\Model\CampaignRecipients([
             "list_names" => ["My Contacts 1"]
     ]),
     "content" => [
-        new \ElasticEmail\Model\CampaignTemplate([
-            "poolname" => "My Custom Pool",
+        new \ElasticEmail\Model\CampaignContent([
+            "pool_name" => "My Custom Pool",
             "from" => "email@domain.com",
             "reply_to" => "email@domain.com",
             "subject" => "New Subject",
@@ -102,8 +104,8 @@ $campaign = new \ElasticEmail\Model\Campaign([
 ]);
 
 try {
-    $response = $apiInstance->campaignsByNamePut($name, $campaign);
-} catch (Exception $e) {
-    echo 'Exception when calling CampaignsApi->campaignsByNamePut: ', $e->getMessage(), PHP_EOL;
+    $response = $apiInstance->campaignsByCampaignnamePut($name, $campaign);
+} catch (ElasticEmail\ApiException $e) {
+    echo 'Exception when calling CampaignsApi->campaignsByCampaignnamePut: ', $e->getCode(), ' ', $e->getResponseObject()?->getCode() ?? $e->getMessage(), PHP_EOL;
 }
 ```

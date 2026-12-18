@@ -24,7 +24,7 @@ $apiKey = getenv('ELASTICEMAIL_API_KEY');
 if (!$apiKey) {
     throw new RuntimeException('Set the ELASTICEMAIL_API_KEY environment variable');
 }
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', $apiKey);
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', $apiKey);
 ```
 
 Create an instance of EmailsApi that will be used to send a bulk email.
@@ -49,22 +49,22 @@ body parts – in HTML, PlainText or in both
 from email – it needs to be your validated email address
 email subject
 
-> Find out more by checking our API's documentation: https://elasticemail.com/developers/api-documentation/rest-api#operation/emailsPost
+> Find out more by checking our API's documentation: https://docs.elasticemail.com/docs/api-reference/v5/emails/send-transactional-email
 
 ```php
-$email_message_data = new \ElasticEmail\Model\EmailTransactionalMessageData([
-    "recipients" => new \ElasticEmail\Model\TransactionalRecipient([
-        "to" => ["email@domain.com, email2@domain.com, email3@domain.com"],
-        "cc" => ["email4@domain.com, email5@domain.com"],
+$email_message_data = new \ElasticEmail\Model\TransactionalEmail([
+    "recipients" => new \ElasticEmail\Model\TransactionalEmailRecipients([
+        "to" => ["email@domain.com", "email2@domain.com", "email3@domain.com"],
+        "cc" => ["email4@domain.com", "email5@domain.com"],
         "bcc" => ["email6@domain.com"]
     ]),
     "content" => new \ElasticEmail\Model\EmailContent([
         "body" => [
-            new \ElasticEmail\Model\BodyPart([
-                "content_type" => "HTML",
+            new \ElasticEmail\Model\EmailBodyPart([
+                "content_type" => "Html",
                 "content" => "<strong>My test email content</strong>"
             ]),
-            new \ElasticEmail\Model\BodyPart([
+            new \ElasticEmail\Model\EmailBodyPart([
                 "content_type" => "PlainText",
                 "content" => "My test email content"
             ])
@@ -73,13 +73,13 @@ $email_message_data = new \ElasticEmail\Model\EmailTransactionalMessageData([
         "subject" => "My Subject",
         "reply_to" => "mail@contact.com",
     ]),
-    "options" => new \ElasticEmail\Model\Options([
+    "options" => new \ElasticEmail\Model\EmailOptions([
         "channel_name" => "My Channel"
     ])
 ]);
 ```
 
-Create an idempotency key and pass it with the send, so the send can be retried after a timeout without delivering the email twice: a retry with the same key and the same message gets the stored response instead of sending again. The response carries the `TransactionID`:
+Create an idempotency key and pass it with the send, so the send can be retried after a timeout without delivering the email twice: a retry with the same key and the same message gets the stored response instead of sending again. The response's `data` carries the `TransactionId`:
 
 ```php
 // One new key per send (a UUID v4); reuse it only to retry this same send with the same message.
@@ -101,26 +101,26 @@ if (!$apiKey) {
     throw new RuntimeException('Set the ELASTICEMAIL_API_KEY environment variable');
 }
 
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', $apiKey);
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', $apiKey);
 
 $apiInstance = new ElasticEmail\Api\EmailsApi(
     new GuzzleHttp\Client(),
     $config
 );
 
-$email_message_data = new \ElasticEmail\Model\EmailTransactionalMessageData([
-    "recipients" => new \ElasticEmail\Model\TransactionalRecipient([
-        "to" => ["email@domain.com, email2@domain.com, email3@domain.com"],
-        "cc" => ["email4@domain.com, email5@domain.com"],
+$email_message_data = new \ElasticEmail\Model\TransactionalEmail([
+    "recipients" => new \ElasticEmail\Model\TransactionalEmailRecipients([
+        "to" => ["email@domain.com", "email2@domain.com", "email3@domain.com"],
+        "cc" => ["email4@domain.com", "email5@domain.com"],
         "bcc" => ["email6@domain.com"]
     ]),
     "content" => new \ElasticEmail\Model\EmailContent([
         "body" => [
-            new \ElasticEmail\Model\BodyPart([
-                "content_type" => "HTML",
+            new \ElasticEmail\Model\EmailBodyPart([
+                "content_type" => "Html",
                 "content" => "<strong>My test email content</strong>"
             ]),
-            new \ElasticEmail\Model\BodyPart([
+            new \ElasticEmail\Model\EmailBodyPart([
                 "content_type" => "PlainText",
                 "content" => "My test email content"
             ])
@@ -129,7 +129,7 @@ $email_message_data = new \ElasticEmail\Model\EmailTransactionalMessageData([
         "subject" => "My Subject",
         "reply_to" => "mail@contact.com",
     ]),
-    "options" => new \ElasticEmail\Model\Options([
+    "options" => new \ElasticEmail\Model\EmailOptions([
         "channel_name" => "My Channel"
     ])
 ]);
@@ -142,9 +142,9 @@ $idempotencyKey = vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($bytes), 4)
 
 try {
     $response = $apiInstance->emailsTransactionalPost($email_message_data, $idempotencyKey);
-    echo 'Email sent. TransactionID: ', $response->getTransactionId(), PHP_EOL;
+    echo 'Email sent. TransactionID: ', $response->getData()->getTransactionId(), PHP_EOL;
     echo 'Idempotency-Key: ', $idempotencyKey, PHP_EOL;
-} catch (Exception $e) {
-    echo 'Exception when calling EmailsApi->emailsTransactionalPost: ', $e->getMessage(), PHP_EOL;
+} catch (ElasticEmail\ApiException $e) {
+    echo 'Exception when calling EmailsApi->emailsTransactionalPost: ', $e->getCode(), ' ', $e->getResponseObject()?->getCode() ?? $e->getMessage(), PHP_EOL;
 }
 ```

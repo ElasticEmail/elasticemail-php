@@ -35,7 +35,7 @@
   <text x="494" y="140" font-size="15" fill="#57606a">one account, one API key</text>
 
   <rect x="494" y="160" width="282" height="56" rx="8" fill="#ffffff" stroke="#c4def0"/>
-  <text x="512" y="185" font-size="16" font-weight="600" fill="#1f2328">REST API  /v4</text>
+  <text x="512" y="185" font-size="16" font-weight="600" fill="#1f2328">REST API  /v5</text>
   <text x="512" y="205" font-size="14" fill="#57606a">api.elasticemail.com</text>
 
   <rect x="494" y="230" width="282" height="56" rx="8" fill="#ffffff" stroke="#c4def0"/>

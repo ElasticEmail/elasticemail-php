@@ -24,7 +24,7 @@ $apiKey = getenv('ELASTICEMAIL_API_KEY');
 if (!$apiKey) {
     throw new RuntimeException('Set the ELASTICEMAIL_API_KEY environment variable');
 }
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', $apiKey);
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', $apiKey);
 ```
 
 Create an instance of ContactsApi:
@@ -36,20 +36,20 @@ $apiInstance = new ElasticEmail\Api\ContactsApi(
 );
 ```
 
-> Find out more by checking our API's documentation: https://elasticemail.com/developers/api-documentation/rest-api#operation/contactsImportPost
+> Find out more by checking our API's documentation: https://docs.elasticemail.com/docs/api-reference/v5/contacts/import-contacts
 
-Set the path to the CSV file and its encoding. There is a sample file in `files/contacts.csv`. Optionally, name an existing list to add the contacts to; otherwise they are only added to all contacts. The client opens the file and sends it as the multipart `file` field:
+Set the path to the CSV file and its encoding. There is a sample file in `files/contacts.csv`. Optionally, name an existing list to add the contacts to; otherwise they are only added to all contacts. Open the file: the client sends its bytes as the whole request body:
 
 ```php
 $list_name = "My New List";
 $encoding_name = "utf-8";
-$file = __DIR__ . '/files/contacts.csv';
+$file = fopen(__DIR__ . '/files/contacts.csv', 'r');
 ```
 
-And finally, call `contactsImportPost` method from the API to upload the contacts. The third argument is an optional URL of a CSV to import instead of a file, so pass `null` here:
+And finally, call `contactsImportPost` method from the API to upload the contacts. The second argument is an optional `Content-Disposition` header with the file name, so pass `null` here; then come the list name and the encoding:
 
 ```php
-$apiInstance->contactsImportPost($list_name, $encoding_name, null, $file);
+$apiInstance->contactsImportPost($file, null, $list_name, $encoding_name);
 ```
 
 ## The whole code to copy and paste:
@@ -62,7 +62,7 @@ if (!$apiKey) {
     throw new RuntimeException('Set the ELASTICEMAIL_API_KEY environment variable');
 }
 
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', $apiKey);
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', $apiKey);
 
 $apiInstance = new ElasticEmail\Api\ContactsApi(
     new GuzzleHttp\Client(),
@@ -71,12 +71,12 @@ $apiInstance = new ElasticEmail\Api\ContactsApi(
 
 $list_name = "My New List";
 $encoding_name = "utf-8";
-$file = __DIR__ . '/files/contacts.csv';
+$file = fopen(__DIR__ . '/files/contacts.csv', 'r');
 
 try {
-    $apiInstance->contactsImportPost($list_name, $encoding_name, null, $file);
+    $apiInstance->contactsImportPost($file, null, $list_name, $encoding_name);
     echo 'Contacts uploaded', PHP_EOL;
-} catch (Exception $e) {
-    echo 'Exception when calling ContactsApi->contactsImportPost: ', $e->getMessage(), PHP_EOL;
+} catch (ElasticEmail\ApiException $e) {
+    echo 'Exception when calling ContactsApi->contactsImportPost: ', $e->getCode(), ' ', $e->getResponseObject()?->getCode() ?? $e->getMessage(), PHP_EOL;
 }
 ```

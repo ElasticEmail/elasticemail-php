@@ -1,30 +1,31 @@
 # ElasticEmail\DomainsApi
 
-Domain Actions
+Sending domains configured for the account.
 
-All URIs are relative to https://api.elasticemail.com/v4, except if the operation defines another base path.
+All URIs are relative to https://api.elasticemail.com/v5, except if the operation defines another base path.
 
 | Method | HTTP request | Description |
 | ------------- | ------------- | ------------- |
 | [**domainsByDomainDelete()**](DomainsApi.md#domainsByDomainDelete) | **DELETE** /domains/{domain} | Delete Domain |
+| [**domainsByDomainDkimPost()**](DomainsApi.md#domainsByDomainDkimPost) | **POST** /domains/{domain}/dkim | Generate DKIM Keys |
 | [**domainsByDomainGet()**](DomainsApi.md#domainsByDomainGet) | **GET** /domains/{domain} | Load Domain |
 | [**domainsByDomainPut()**](DomainsApi.md#domainsByDomainPut) | **PUT** /domains/{domain} | Update Domain |
-| [**domainsByDomainRestrictedGet()**](DomainsApi.md#domainsByDomainRestrictedGet) | **GET** /domains/{domain}/restricted | Check for domain restriction |
+| [**domainsByDomainRestrictedGet()**](DomainsApi.md#domainsByDomainRestrictedGet) | **GET** /domains/{domain}/restricted | Check Domain Restriction |
 | [**domainsByDomainVerificationPut()**](DomainsApi.md#domainsByDomainVerificationPut) | **PUT** /domains/{domain}/verification | Verify Domain |
-| [**domainsByEmailDefaultPatch()**](DomainsApi.md#domainsByEmailDefaultPatch) | **PATCH** /domains/{email}/default | Set Default |
-| [**domainsGet()**](DomainsApi.md#domainsGet) | **GET** /domains | Load Domains |
+| [**domainsByEmailDefaultPatch()**](DomainsApi.md#domainsByEmailDefaultPatch) | **PATCH** /domains/{email}/default | Set Default Sender |
+| [**domainsGet()**](DomainsApi.md#domainsGet) | **GET** /domains | List Domains |
 | [**domainsPost()**](DomainsApi.md#domainsPost) | **POST** /domains | Add Domain |
 
 
 ## `domainsByDomainDelete()`
 
 ```php
-domainsByDomainDelete($domain)
+domainsByDomainDelete($domain, $x_elastic_email_impersonate_as): \ElasticEmail\Model\DomainDetailsApi5Envelope
 ```
 
 Delete Domain
 
-Deletes configured domain from Account. Required Access Level: ModifySettings
+Removes the domain from the account, along with any tracking certificate it holds. Required Access Level: ModifySettings
 
 ### Example
 
@@ -34,9 +35,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\DomainsApi(
@@ -45,10 +46,12 @@ $apiInstance = new ElasticEmail\Api\DomainsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$domain = 'domain_example'; // string | Name of the given domain
+$domain = 'domain_example'; // string | Domain name, e.g. example.com
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $apiInstance->domainsByDomainDelete($domain);
+    $result = $apiInstance->domainsByDomainDelete($domain, $x_elastic_email_impersonate_as);
+    print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling DomainsApi->domainsByDomainDelete: ', $e->getMessage(), PHP_EOL;
 }
@@ -58,11 +61,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **domain** | **string**| Name of the given domain | |
+| **domain** | **string**| Domain name, e.g. example.com | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-void (empty response body)
+[**\ElasticEmail\Model\DomainDetailsApi5Envelope**](../Model/DomainDetailsApi5Envelope.md)
 
 ### Authorization
 
@@ -71,21 +75,21 @@ void (empty response body)
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: Not defined
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
 [[Back to README]](../../README.md)
 
-## `domainsByDomainGet()`
+## `domainsByDomainDkimPost()`
 
 ```php
-domainsByDomainGet($domain): \ElasticEmail\Model\DomainData
+domainsByDomainDkimPost($domain, $selector, $x_elastic_email_impersonate_as): \ElasticEmail\Model\DomainDkimRecordApi5Envelope
 ```
 
-Load Domain
+Generate DKIM Keys
 
-Retrieve a domain configured for this Account. Required Access Level: ViewSettings
+Generates a DKIM key pair for the domain and returns the record to publish. A domain added without one needs this before it can be DKIM signed. Required Access Level: ModifySettings
 
 ### Example
 
@@ -95,9 +99,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\DomainsApi(
@@ -106,10 +110,77 @@ $apiInstance = new ElasticEmail\Api\DomainsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$domain = 'domain_example'; // string | Name of the given domain
+$domain = 'domain_example'; // string | Domain name, e.g. example.com
+$selector = 'api'; // string | DKIM selector the record is published under. Defaults to \"api\".
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->domainsByDomainGet($domain);
+    $result = $apiInstance->domainsByDomainDkimPost($domain, $selector, $x_elastic_email_impersonate_as);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling DomainsApi->domainsByDomainDkimPost: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **domain** | **string**| Domain name, e.g. example.com | |
+| **selector** | **string**| DKIM selector the record is published under. Defaults to \&quot;api\&quot;. | [optional] [default to &#39;api&#39;] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
+
+### Return type
+
+[**\ElasticEmail\Model\DomainDkimRecordApi5Envelope**](../Model/DomainDkimRecordApi5Envelope.md)
+
+### Authorization
+
+[apikey](../../README.md#apikey)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`, `application/problem+json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `domainsByDomainGet()`
+
+```php
+domainsByDomainGet($domain, $x_elastic_email_impersonate_as): \ElasticEmail\Model\DomainDetailsApi5Envelope
+```
+
+Load Domain
+
+Returns a domain configured for the account, including which DNS records still need fixing. Required Access Level: ViewSettings
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure API key authorization: apikey
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
+// Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
+
+
+$apiInstance = new ElasticEmail\Api\DomainsApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$domain = 'domain_example'; // string | Domain name, e.g. example.com
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
+
+try {
+    $result = $apiInstance->domainsByDomainGet($domain, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling DomainsApi->domainsByDomainGet: ', $e->getMessage(), PHP_EOL;
@@ -120,11 +191,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **domain** | **string**| Name of the given domain | |
+| **domain** | **string**| Domain name, e.g. example.com | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\DomainData**](../Model/DomainData.md)
+[**\ElasticEmail\Model\DomainDetailsApi5Envelope**](../Model/DomainDetailsApi5Envelope.md)
 
 ### Authorization
 
@@ -133,7 +205,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -142,12 +214,12 @@ try {
 ## `domainsByDomainPut()`
 
 ```php
-domainsByDomainPut($domain, $domain_update_payload): \ElasticEmail\Model\DomainDetail
+domainsByDomainPut($domain, $domain_to_update, $x_elastic_email_impersonate_as): \ElasticEmail\Model\DomainDetailsApi5Envelope
 ```
 
 Update Domain
 
-Updates the specified domain. Required Access Level: ModifySettings
+Updates the domain's bounce handling and tracking certificate. Required Access Level: ModifySettings
 
 ### Example
 
@@ -157,9 +229,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\DomainsApi(
@@ -168,11 +240,12 @@ $apiInstance = new ElasticEmail\Api\DomainsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$domain = 'domain_example'; // string | Name of the given domain
-$domain_update_payload = new \ElasticEmail\Model\DomainUpdatePayload(); // \ElasticEmail\Model\DomainUpdatePayload | Updated Domain resource
+$domain = 'domain_example'; // string | Domain name, e.g. example.com
+$domain_to_update = new \ElasticEmail\Model\DomainToUpdate(); // \ElasticEmail\Model\DomainToUpdate | Values to apply
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->domainsByDomainPut($domain, $domain_update_payload);
+    $result = $apiInstance->domainsByDomainPut($domain, $domain_to_update, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling DomainsApi->domainsByDomainPut: ', $e->getMessage(), PHP_EOL;
@@ -183,12 +256,13 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **domain** | **string**| Name of the given domain | |
-| **domain_update_payload** | [**\ElasticEmail\Model\DomainUpdatePayload**](../Model/DomainUpdatePayload.md)| Updated Domain resource | |
+| **domain** | **string**| Domain name, e.g. example.com | |
+| **domain_to_update** | [**\ElasticEmail\Model\DomainToUpdate**](../Model/DomainToUpdate.md)| Values to apply | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\DomainDetail**](../Model/DomainDetail.md)
+[**\ElasticEmail\Model\DomainDetailsApi5Envelope**](../Model/DomainDetailsApi5Envelope.md)
 
 ### Authorization
 
@@ -197,7 +271,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: `application/json`
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -206,12 +280,12 @@ try {
 ## `domainsByDomainRestrictedGet()`
 
 ```php
-domainsByDomainRestrictedGet($domain): bool
+domainsByDomainRestrictedGet($domain, $x_elastic_email_impersonate_as): \ElasticEmail\Model\DomainRestrictionApi5Envelope
 ```
 
-Check for domain restriction
+Check Domain Restriction
 
-Checking if domain is from free provider, or restricted. Required Access Level: ViewSettings
+Says whether a domain may be used as a sending domain at all, before trying to add it. Free providers such as gmail.com are restricted. Required Access Level: ViewSettings
 
 ### Example
 
@@ -221,9 +295,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\DomainsApi(
@@ -232,10 +306,11 @@ $apiInstance = new ElasticEmail\Api\DomainsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$domain = 'domain_example'; // string | Name of the given domain
+$domain = 'domain_example'; // string | Domain name, e.g. example.com
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->domainsByDomainRestrictedGet($domain);
+    $result = $apiInstance->domainsByDomainRestrictedGet($domain, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling DomainsApi->domainsByDomainRestrictedGet: ', $e->getMessage(), PHP_EOL;
@@ -246,11 +321,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **domain** | **string**| Name of the given domain | |
+| **domain** | **string**| Domain name, e.g. example.com | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-**bool**
+[**\ElasticEmail\Model\DomainRestrictionApi5Envelope**](../Model/DomainRestrictionApi5Envelope.md)
 
 ### Authorization
 
@@ -259,7 +335,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -268,12 +344,12 @@ try {
 ## `domainsByDomainVerificationPut()`
 
 ```php
-domainsByDomainVerificationPut($domain, $body): \ElasticEmail\Model\DomainData
+domainsByDomainVerificationPut($domain, $tracking_type, $x_elastic_email_impersonate_as): \ElasticEmail\Model\DomainDetailsApi5Envelope
 ```
 
 Verify Domain
 
-Verifies that required DNS records exist for specified domain. Required Access Level: ModifySettings
+Re-checks the domain's DNS records and returns what is still missing. Call it after publishing the records; verification is not automatic. Required Access Level: ModifySettings
 
 ### Example
 
@@ -283,9 +359,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\DomainsApi(
@@ -294,11 +370,12 @@ $apiInstance = new ElasticEmail\Api\DomainsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$domain = 'domain_example'; // string | Name of the given domain
-$body = 'body_example'; // string | Tracking type used in the Tracking verification
+$domain = 'domain_example'; // string | Domain name, e.g. example.com
+$tracking_type = new \ElasticEmail\Model\\ElasticEmailModelDomainTrackingType(); // \ElasticEmailModelDomainTrackingType | Tracking set-up to verify against
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->domainsByDomainVerificationPut($domain, $body);
+    $result = $apiInstance->domainsByDomainVerificationPut($domain, $tracking_type, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling DomainsApi->domainsByDomainVerificationPut: ', $e->getMessage(), PHP_EOL;
@@ -309,12 +386,13 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **domain** | **string**| Name of the given domain | |
-| **body** | **string**| Tracking type used in the Tracking verification | |
+| **domain** | **string**| Domain name, e.g. example.com | |
+| **tracking_type** | [**\ElasticEmailModelDomainTrackingType**](../Model/.md)| Tracking set-up to verify against | [optional] [default to &#39;Http&#39;] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\DomainData**](../Model/DomainData.md)
+[**\ElasticEmail\Model\DomainDetailsApi5Envelope**](../Model/DomainDetailsApi5Envelope.md)
 
 ### Authorization
 
@@ -322,8 +400,8 @@ try {
 
 ### HTTP request headers
 
-- **Content-Type**: `application/json`
-- **Accept**: `application/json`
+- **Content-Type**: Not defined
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -332,12 +410,12 @@ try {
 ## `domainsByEmailDefaultPatch()`
 
 ```php
-domainsByEmailDefaultPatch($email): \ElasticEmail\Model\DomainDetail
+domainsByEmailDefaultPatch($email, $x_elastic_email_impersonate_as): \ElasticEmail\Model\DomainDetailsApi5Envelope
 ```
 
-Set Default
+Set Default Sender
 
-Sets a verified email address as default sender. Required Access Level: ModifySettings
+Makes this address the account's default sender. Its domain must already be verified on the account. Required Access Level: ModifySettings
 
 ### Example
 
@@ -347,9 +425,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\DomainsApi(
@@ -358,10 +436,11 @@ $apiInstance = new ElasticEmail\Api\DomainsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$email = 'email_example'; // string | Default email sender, example: mail@yourdomain.com
+$email = 'email_example'; // string | Address to send from by default, e.g. mail@example.com
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->domainsByEmailDefaultPatch($email);
+    $result = $apiInstance->domainsByEmailDefaultPatch($email, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling DomainsApi->domainsByEmailDefaultPatch: ', $e->getMessage(), PHP_EOL;
@@ -372,11 +451,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **email** | **string**| Default email sender, example: mail@yourdomain.com | |
+| **email** | **string**| Address to send from by default, e.g. mail@example.com | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\DomainDetail**](../Model/DomainDetail.md)
+[**\ElasticEmail\Model\DomainDetailsApi5Envelope**](../Model/DomainDetailsApi5Envelope.md)
 
 ### Authorization
 
@@ -385,7 +465,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -394,12 +474,12 @@ try {
 ## `domainsGet()`
 
 ```php
-domainsGet(): \ElasticEmail\Model\DomainDetail[]
+domainsGet($limit, $offset, $x_elastic_email_impersonate_as): \ElasticEmail\Model\DomainDetailsListApi5Envelope
 ```
 
-Load Domains
+List Domains
 
-Returns a list of all domains configured for this Account. Required Access Level: ViewSettings
+Returns every domain configured for the account, each with the state of its DNS records. Required Access Level: ViewSettings
 
 ### Example
 
@@ -409,9 +489,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\DomainsApi(
@@ -420,9 +500,12 @@ $apiInstance = new ElasticEmail\Api\DomainsApi(
     new GuzzleHttp\Client(),
     $config
 );
+$limit = 50; // int | How many domains to return.
+$offset = 0; // int | How many domains to skip.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->domainsGet();
+    $result = $apiInstance->domainsGet($limit, $offset, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling DomainsApi->domainsGet: ', $e->getMessage(), PHP_EOL;
@@ -431,11 +514,15 @@ try {
 
 ### Parameters
 
-This endpoint does not need any parameter.
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **limit** | **int**| How many domains to return. | [optional] [default to 50] |
+| **offset** | **int**| How many domains to skip. | [optional] [default to 0] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\DomainDetail[]**](../Model/DomainDetail.md)
+[**\ElasticEmail\Model\DomainDetailsListApi5Envelope**](../Model/DomainDetailsListApi5Envelope.md)
 
 ### Authorization
 
@@ -444,7 +531,7 @@ This endpoint does not need any parameter.
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -453,12 +540,12 @@ This endpoint does not need any parameter.
 ## `domainsPost()`
 
 ```php
-domainsPost($domain_payload): \ElasticEmail\Model\DomainDetail
+domainsPost($domain_to_add, $x_elastic_email_impersonate_as): \ElasticEmail\Model\DomainDetailsApi5Envelope
 ```
 
 Add Domain
 
-Add new domain to Account. Required Access Level: ModifySettings
+Adds a sending domain to the account. The domain cannot send until its DNS records are published and verified, which the response's blockers and next steps describe. Required Access Level: ModifySettings
 
 ### Example
 
@@ -468,9 +555,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\DomainsApi(
@@ -479,10 +566,11 @@ $apiInstance = new ElasticEmail\Api\DomainsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$domain_payload = new \ElasticEmail\Model\DomainPayload(); // \ElasticEmail\Model\DomainPayload | Domain to add
+$domain_to_add = new \ElasticEmail\Model\DomainToAdd(); // \ElasticEmail\Model\DomainToAdd | Domain to add
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->domainsPost($domain_payload);
+    $result = $apiInstance->domainsPost($domain_to_add, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling DomainsApi->domainsPost: ', $e->getMessage(), PHP_EOL;
@@ -493,11 +581,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **domain_payload** | [**\ElasticEmail\Model\DomainPayload**](../Model/DomainPayload.md)| Domain to add | |
+| **domain_to_add** | [**\ElasticEmail\Model\DomainToAdd**](../Model/DomainToAdd.md)| Domain to add | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\DomainDetail**](../Model/DomainDetail.md)
+[**\ElasticEmail\Model\DomainDetailsApi5Envelope**](../Model/DomainDetailsApi5Envelope.md)
 
 ### Authorization
 
@@ -506,7 +595,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: `application/json`
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)

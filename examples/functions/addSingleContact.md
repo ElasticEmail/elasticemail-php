@@ -24,7 +24,7 @@ $apiKey = getenv('ELASTICEMAIL_API_KEY');
 if (!$apiKey) {
     throw new RuntimeException('Set the ELASTICEMAIL_API_KEY environment variable');
 }
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', $apiKey);
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', $apiKey);
 ```
 
 Get client instance:
@@ -39,17 +39,19 @@ $apiInstance = new ElasticEmail\Api\ContactsApi(
 Create an instance of ContactsApi that will be used to add contacts.
 
 ```php
-$contact_payload = [new \ElasticEmail\Model\ContactPayload(
-    [
-        "email" => "johnsmith@domain.com",
-        "first_name" => "John",
-        "last_name" => "Doe",
-        "status" => 'Active'
-        ]
-    )];
-$listnames = "My Contacts 1";
+$contacts_to_add = new \ElasticEmail\Model\ContactsToAdd([
+    "contacts" => [
+        new \ElasticEmail\Model\ContactToAdd([
+            "email" => "johnsmith@domain.com",
+            "first_name" => "John",
+            "last_name" => "Doe",
+            "status" => 'Active'
+        ])
+    ],
+    "list_names" => ["My Contacts 1"]
+]);
 
-response = $apiInstance->contactsPost($contact_payload, $listnames);
+response = $apiInstance->contactsPost($contacts_to_add);
 ```
 
 ## The whole code to copy and paste:
@@ -62,26 +64,28 @@ if (!$apiKey) {
     throw new RuntimeException('Set the ELASTICEMAIL_API_KEY environment variable');
 }
 
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', $apiKey);
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', $apiKey);
 
 $apiInstance = new ElasticEmail\Api\ContactsApi(
     new GuzzleHttp\Client(),
     $config
 );
 
-$contact_payload = [new \ElasticEmail\Model\ContactPayload(
-    [
-        "email" => "johnsmith@domain.com",
-        "first_name" => "John",
-        "last_name" => "Doe",
-        "status" => 'Active'
-        ]
-    )];
-$listnames = "My Contacts 1";
+$contacts_to_add = new \ElasticEmail\Model\ContactsToAdd([
+    "contacts" => [
+        new \ElasticEmail\Model\ContactToAdd([
+            "email" => "johnsmith@domain.com",
+            "first_name" => "John",
+            "last_name" => "Doe",
+            "status" => 'Active'
+        ])
+    ],
+    "list_names" => ["My Contacts 1"]
+]);
 
 try {
-    $response = $apiInstance->contactsPost($contact_payload, $listnames);
-} catch (Exception $e) {
-    echo 'Exception when calling ContactsApi->contactsPost: ', $e->getMessage(), PHP_EOL;
+    $response = $apiInstance->contactsPost($contacts_to_add);
+} catch (ElasticEmail\ApiException $e) {
+    echo 'Exception when calling ContactsApi->contactsPost: ', $e->getCode(), ' ', $e->getResponseObject()?->getCode() ?? $e->getMessage(), PHP_EOL;
 }
 ```

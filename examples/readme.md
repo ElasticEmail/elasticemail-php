@@ -51,9 +51,9 @@ $apiKey = getenv('ELASTICEMAIL_API_KEY');
 if (!$apiKey) {
     throw new RuntimeException('Set the ELASTICEMAIL_API_KEY environment variable');
 }
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', $apiKey);
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', $apiKey);
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\CampaignsApi(
@@ -62,12 +62,12 @@ $apiInstance = new ElasticEmail\Api\CampaignsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$name = 'name_example'; // string | Name of Campaign to delete
+$campaign_name = 'campaign_name_example'; // string | The exact name of the campaign
 
 try {
-    $apiInstance->campaignsByNameDelete($name);
-} catch (Exception $e) {
-    echo 'Exception when calling CampaignsApi->campaignsByNameDelete: ', $e->getMessage(), PHP_EOL;
+    $apiInstance->campaignsByCampaignnameDelete($campaign_name);
+} catch (ElasticEmail\ApiException $e) {
+    echo 'Exception when calling CampaignsApi->campaignsByCampaignnameDelete: ', $e->getCode(), ' ', $e->getResponseObject()?->getCode() ?? $e->getMessage(), PHP_EOL;
 }
 
 ```

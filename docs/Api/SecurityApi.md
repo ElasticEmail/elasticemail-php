@@ -1,19 +1,19 @@
 # ElasticEmail\SecurityApi
 
-Security methods
+API keys and SMTP credentials of the account. Each one&#39;s secret (an API key&#39;s token, an SMTP credential&#39;s password) is returned once, in the response that creates it, and can never be read again. To manage the keys and credentials of a sub-account, send the sub-account&#39;s email in the X-ElasticEmail-ImpersonateAs header. A key can only create, change or delete keys whose access levels it holds itself.
 
-All URIs are relative to https://api.elasticemail.com/v4, except if the operation defines another base path.
+All URIs are relative to https://api.elasticemail.com/v5, except if the operation defines another base path.
 
 | Method | HTTP request | Description |
 | ------------- | ------------- | ------------- |
-| [**securityApikeysByNameDelete()**](SecurityApi.md#securityApikeysByNameDelete) | **DELETE** /security/apikeys/{name} | Delete ApiKey |
-| [**securityApikeysByNameGet()**](SecurityApi.md#securityApikeysByNameGet) | **GET** /security/apikeys/{name} | Load ApiKey |
-| [**securityApikeysByNamePut()**](SecurityApi.md#securityApikeysByNamePut) | **PUT** /security/apikeys/{name} | Update ApiKey |
-| [**securityApikeysGet()**](SecurityApi.md#securityApikeysGet) | **GET** /security/apikeys | List ApiKeys |
-| [**securityApikeysPost()**](SecurityApi.md#securityApikeysPost) | **POST** /security/apikeys | Add ApiKey |
+| [**securityApikeysByNameDelete()**](SecurityApi.md#securityApikeysByNameDelete) | **DELETE** /security/apikeys/{name} | Delete API Key |
+| [**securityApikeysByNameGet()**](SecurityApi.md#securityApikeysByNameGet) | **GET** /security/apikeys/{name} | Load API Key |
+| [**securityApikeysByNamePatch()**](SecurityApi.md#securityApikeysByNamePatch) | **PATCH** /security/apikeys/{name} | Update API Key |
+| [**securityApikeysGet()**](SecurityApi.md#securityApikeysGet) | **GET** /security/apikeys | List API Keys |
+| [**securityApikeysPost()**](SecurityApi.md#securityApikeysPost) | **POST** /security/apikeys | Add API Key |
 | [**securitySmtpByNameDelete()**](SecurityApi.md#securitySmtpByNameDelete) | **DELETE** /security/smtp/{name} | Delete SMTP Credential |
 | [**securitySmtpByNameGet()**](SecurityApi.md#securitySmtpByNameGet) | **GET** /security/smtp/{name} | Load SMTP Credential |
-| [**securitySmtpByNamePut()**](SecurityApi.md#securitySmtpByNamePut) | **PUT** /security/smtp/{name} | Update SMTP Credential |
+| [**securitySmtpByNamePatch()**](SecurityApi.md#securitySmtpByNamePatch) | **PATCH** /security/smtp/{name} | Update SMTP Credential |
 | [**securitySmtpGet()**](SecurityApi.md#securitySmtpGet) | **GET** /security/smtp | List SMTP Credentials |
 | [**securitySmtpPost()**](SecurityApi.md#securitySmtpPost) | **POST** /security/smtp | Add SMTP Credential |
 
@@ -21,12 +21,12 @@ All URIs are relative to https://api.elasticemail.com/v4, except if the operatio
 ## `securityApikeysByNameDelete()`
 
 ```php
-securityApikeysByNameDelete($name, $subaccount)
+securityApikeysByNameDelete($name, $x_elastic_email_impersonate_as): \ElasticEmail\Model\Api5Envelope
 ```
 
-Delete ApiKey
+Delete API Key
 
-Delete your existing ApiKey. Required Access Level: ModifyAccessTokens
+Deletes an API key. Calls made with it are refused from then on, including calls already on their way. A key can only delete a key whose access levels it holds itself; it can delete itself. Required Access Level: ModifyAccessTokens
 
 ### Example
 
@@ -36,9 +36,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\SecurityApi(
@@ -47,11 +47,12 @@ $apiInstance = new ElasticEmail\Api\SecurityApi(
     new GuzzleHttp\Client(),
     $config
 );
-$name = 'name_example'; // string | Name of the ApiKey
-$subaccount = 'subaccount_example'; // string | Email of the subaccount of which ApiKey should be deleted
+$name = 'name_example'; // string | Name of the API key.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $apiInstance->securityApikeysByNameDelete($name, $subaccount);
+    $result = $apiInstance->securityApikeysByNameDelete($name, $x_elastic_email_impersonate_as);
+    print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling SecurityApi->securityApikeysByNameDelete: ', $e->getMessage(), PHP_EOL;
 }
@@ -61,12 +62,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **name** | **string**| Name of the ApiKey | |
-| **subaccount** | **string**| Email of the subaccount of which ApiKey should be deleted | [optional] |
+| **name** | **string**| Name of the API key. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-void (empty response body)
+[**\ElasticEmail\Model\Api5Envelope**](../Model/Api5Envelope.md)
 
 ### Authorization
 
@@ -75,7 +76,7 @@ void (empty response body)
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: Not defined
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -84,12 +85,12 @@ void (empty response body)
 ## `securityApikeysByNameGet()`
 
 ```php
-securityApikeysByNameGet($name, $subaccount): \ElasticEmail\Model\ApiKey
+securityApikeysByNameGet($name, $x_elastic_email_impersonate_as): \ElasticEmail\Model\ApiKeyDetailsApi5Envelope
 ```
 
-Load ApiKey
+Load API Key
 
-Load your existing ApiKey info. Required Access Level: ViewAccessTokens
+Returns an API key, including whether it has expired. Its token is never included. Required Access Level: ViewAccessTokens
 
 ### Example
 
@@ -99,9 +100,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\SecurityApi(
@@ -110,11 +111,11 @@ $apiInstance = new ElasticEmail\Api\SecurityApi(
     new GuzzleHttp\Client(),
     $config
 );
-$name = 'name_example'; // string | Name of the ApiKey
-$subaccount = 'subaccount_example'; // string | Email of the subaccount of which ApiKey should be loaded. The default API key created for the subaccount has a 48-hour expiration period.
+$name = 'name_example'; // string | Name of the API key.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->securityApikeysByNameGet($name, $subaccount);
+    $result = $apiInstance->securityApikeysByNameGet($name, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling SecurityApi->securityApikeysByNameGet: ', $e->getMessage(), PHP_EOL;
@@ -125,12 +126,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **name** | **string**| Name of the ApiKey | |
-| **subaccount** | **string**| Email of the subaccount of which ApiKey should be loaded. The default API key created for the subaccount has a 48-hour expiration period. | [optional] |
+| **name** | **string**| Name of the API key. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\ApiKey**](../Model/ApiKey.md)
+[**\ElasticEmail\Model\ApiKeyDetailsApi5Envelope**](../Model/ApiKeyDetailsApi5Envelope.md)
 
 ### Authorization
 
@@ -139,21 +140,21 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
 [[Back to README]](../../README.md)
 
-## `securityApikeysByNamePut()`
+## `securityApikeysByNamePatch()`
 
 ```php
-securityApikeysByNamePut($name, $api_key_payload): \ElasticEmail\Model\ApiKey
+securityApikeysByNamePatch($name, $api_key_changes, $x_elastic_email_impersonate_as): \ElasticEmail\Model\ApiKeyDetailsApi5Envelope
 ```
 
-Update ApiKey
+Update API Key
 
-Update your existing ApiKey. Required Access Level: ModifyAccessTokens
+Changes an API key. Only the fields in the body change: a field left out, or sent as null, keeps its current value. AccessLevels (or Preset) and AllowedIpRanges replace the current values as a whole. The token stays the same and is not returned. A key can only change a key whose access levels it holds itself, and only grant levels it holds and that are on the account's plan. Required Access Level: ModifyAccessTokens
 
 ### Example
 
@@ -163,9 +164,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\SecurityApi(
@@ -174,14 +175,15 @@ $apiInstance = new ElasticEmail\Api\SecurityApi(
     new GuzzleHttp\Client(),
     $config
 );
-$name = 'name_example'; // string | Name of the ApiKey
-$api_key_payload = new \ElasticEmail\Model\ApiKeyPayload(); // \ElasticEmail\Model\ApiKeyPayload
+$name = 'name_example'; // string | Name of the API key.
+$api_key_changes = new \ElasticEmail\Model\ApiKeyChanges(); // \ElasticEmail\Model\ApiKeyChanges | Values to change
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->securityApikeysByNamePut($name, $api_key_payload);
+    $result = $apiInstance->securityApikeysByNamePatch($name, $api_key_changes, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
-    echo 'Exception when calling SecurityApi->securityApikeysByNamePut: ', $e->getMessage(), PHP_EOL;
+    echo 'Exception when calling SecurityApi->securityApikeysByNamePatch: ', $e->getMessage(), PHP_EOL;
 }
 ```
 
@@ -189,12 +191,13 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **name** | **string**| Name of the ApiKey | |
-| **api_key_payload** | [**\ElasticEmail\Model\ApiKeyPayload**](../Model/ApiKeyPayload.md)|  | |
+| **name** | **string**| Name of the API key. | |
+| **api_key_changes** | [**\ElasticEmail\Model\ApiKeyChanges**](../Model/ApiKeyChanges.md)| Values to change | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\ApiKey**](../Model/ApiKey.md)
+[**\ElasticEmail\Model\ApiKeyDetailsApi5Envelope**](../Model/ApiKeyDetailsApi5Envelope.md)
 
 ### Authorization
 
@@ -203,7 +206,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: `application/json`
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -212,12 +215,12 @@ try {
 ## `securityApikeysGet()`
 
 ```php
-securityApikeysGet($subaccount): \ElasticEmail\Model\ApiKey[]
+securityApikeysGet($x_elastic_email_impersonate_as): \ElasticEmail\Model\ApiKeyDetailsListApi5Envelope
 ```
 
-List ApiKeys
+List API Keys
 
-List all your existing ApiKeys. Required Access Level: ViewAccessTokens
+Returns every API key of the account. Tokens are never included. Required Access Level: ViewAccessTokens
 
 ### Example
 
@@ -227,9 +230,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\SecurityApi(
@@ -238,10 +241,10 @@ $apiInstance = new ElasticEmail\Api\SecurityApi(
     new GuzzleHttp\Client(),
     $config
 );
-$subaccount = 'subaccount_example'; // string | Email of the subaccount of which ApiKeys should be loaded. The default API key created for the subaccount has a 48-hour expiration period.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->securityApikeysGet($subaccount);
+    $result = $apiInstance->securityApikeysGet($x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling SecurityApi->securityApikeysGet: ', $e->getMessage(), PHP_EOL;
@@ -252,11 +255,11 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **subaccount** | **string**| Email of the subaccount of which ApiKeys should be loaded. The default API key created for the subaccount has a 48-hour expiration period. | [optional] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\ApiKey[]**](../Model/ApiKey.md)
+[**\ElasticEmail\Model\ApiKeyDetailsListApi5Envelope**](../Model/ApiKeyDetailsListApi5Envelope.md)
 
 ### Authorization
 
@@ -265,7 +268,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -274,12 +277,12 @@ try {
 ## `securityApikeysPost()`
 
 ```php
-securityApikeysPost($api_key_payload): \ElasticEmail\Model\NewApiKey
+securityApikeysPost($api_key_to_add, $x_elastic_email_impersonate_as): \ElasticEmail\Model\NewApiKeyApi5Envelope
 ```
 
-Add ApiKey
+Add API Key
 
-Add a new ApiKey. Required Access Level: ModifyAccessTokens
+Creates an API key and returns its token. The token is returned in this response only and can never be read again, by any operation: store it before doing anything else. If it is lost, delete the key and create a new one. Grant either a list of AccessLevels or a Preset. A key can only grant access levels it holds itself, and only those on the account's plan. To create a key for a sub-account, send the sub-account's email in the X-ElasticEmail-ImpersonateAs header. Required Access Level: ModifyAccessTokens
 
 ### Example
 
@@ -289,9 +292,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\SecurityApi(
@@ -300,10 +303,11 @@ $apiInstance = new ElasticEmail\Api\SecurityApi(
     new GuzzleHttp\Client(),
     $config
 );
-$api_key_payload = new \ElasticEmail\Model\ApiKeyPayload(); // \ElasticEmail\Model\ApiKeyPayload
+$api_key_to_add = new \ElasticEmail\Model\ApiKeyToAdd(); // \ElasticEmail\Model\ApiKeyToAdd | API key to create
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->securityApikeysPost($api_key_payload);
+    $result = $apiInstance->securityApikeysPost($api_key_to_add, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling SecurityApi->securityApikeysPost: ', $e->getMessage(), PHP_EOL;
@@ -314,11 +318,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **api_key_payload** | [**\ElasticEmail\Model\ApiKeyPayload**](../Model/ApiKeyPayload.md)|  | |
+| **api_key_to_add** | [**\ElasticEmail\Model\ApiKeyToAdd**](../Model/ApiKeyToAdd.md)| API key to create | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\NewApiKey**](../Model/NewApiKey.md)
+[**\ElasticEmail\Model\NewApiKeyApi5Envelope**](../Model/NewApiKeyApi5Envelope.md)
 
 ### Authorization
 
@@ -327,7 +332,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: `application/json`
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -336,12 +341,12 @@ try {
 ## `securitySmtpByNameDelete()`
 
 ```php
-securitySmtpByNameDelete($name, $subaccount)
+securitySmtpByNameDelete($name, $x_elastic_email_impersonate_as): \ElasticEmail\Model\Api5Envelope
 ```
 
 Delete SMTP Credential
 
-Delete your existing SMTP Credentials. Required Access Level: ModifyAccessTokens
+Deletes an SMTP credential. SMTP logins with it are refused from then on. The key making this call must itself be able to send (SendHttp). Required Access Level: ModifyAccessTokens
 
 ### Example
 
@@ -351,9 +356,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\SecurityApi(
@@ -362,11 +367,12 @@ $apiInstance = new ElasticEmail\Api\SecurityApi(
     new GuzzleHttp\Client(),
     $config
 );
-$name = 'name_example'; // string | Name of the SMTP Credential
-$subaccount = 'subaccount_example'; // string | Email of the subaccount of which credential should be deleted
+$name = 'name_example'; // string | The SMTP username of the credential.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $apiInstance->securitySmtpByNameDelete($name, $subaccount);
+    $result = $apiInstance->securitySmtpByNameDelete($name, $x_elastic_email_impersonate_as);
+    print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling SecurityApi->securitySmtpByNameDelete: ', $e->getMessage(), PHP_EOL;
 }
@@ -376,12 +382,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **name** | **string**| Name of the SMTP Credential | |
-| **subaccount** | **string**| Email of the subaccount of which credential should be deleted | [optional] |
+| **name** | **string**| The SMTP username of the credential. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-void (empty response body)
+[**\ElasticEmail\Model\Api5Envelope**](../Model/Api5Envelope.md)
 
 ### Authorization
 
@@ -390,7 +396,7 @@ void (empty response body)
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: Not defined
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -399,12 +405,12 @@ void (empty response body)
 ## `securitySmtpByNameGet()`
 
 ```php
-securitySmtpByNameGet($name, $subaccount): \ElasticEmail\Model\SmtpCredentials
+securitySmtpByNameGet($name, $x_elastic_email_impersonate_as): \ElasticEmail\Model\SmtpCredentialDetailsApi5Envelope
 ```
 
 Load SMTP Credential
 
-Load your existing SMTP Credential info. Required Access Level: ViewAccessTokens
+Returns an SMTP credential, including whether it has expired. Its password is never included. Required Access Level: ViewAccessTokens
 
 ### Example
 
@@ -414,9 +420,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\SecurityApi(
@@ -425,11 +431,11 @@ $apiInstance = new ElasticEmail\Api\SecurityApi(
     new GuzzleHttp\Client(),
     $config
 );
-$name = 'name_example'; // string | Name of the SMTP Credential
-$subaccount = 'subaccount_example'; // string | Email of the subaccount of which credential should be loaded
+$name = 'name_example'; // string | The SMTP username of the credential.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->securitySmtpByNameGet($name, $subaccount);
+    $result = $apiInstance->securitySmtpByNameGet($name, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling SecurityApi->securitySmtpByNameGet: ', $e->getMessage(), PHP_EOL;
@@ -440,12 +446,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **name** | **string**| Name of the SMTP Credential | |
-| **subaccount** | **string**| Email of the subaccount of which credential should be loaded | [optional] |
+| **name** | **string**| The SMTP username of the credential. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\SmtpCredentials**](../Model/SmtpCredentials.md)
+[**\ElasticEmail\Model\SmtpCredentialDetailsApi5Envelope**](../Model/SmtpCredentialDetailsApi5Envelope.md)
 
 ### Authorization
 
@@ -454,21 +460,21 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
 [[Back to README]](../../README.md)
 
-## `securitySmtpByNamePut()`
+## `securitySmtpByNamePatch()`
 
 ```php
-securitySmtpByNamePut($name, $smtp_credentials_payload): \ElasticEmail\Model\SmtpCredentials
+securitySmtpByNamePatch($name, $smtp_credential_changes, $x_elastic_email_impersonate_as): \ElasticEmail\Model\SmtpCredentialDetailsApi5Envelope
 ```
 
 Update SMTP Credential
 
-Update your existing SMTP Credentials. Required Access Level: ModifyAccessTokens
+Changes an SMTP credential. Only the fields in the body change: a field left out, or sent as null, keeps its current value. AllowedIpRanges replaces the current ranges as a whole. The password stays the same and is not returned. The key making this call must itself be able to send (SendHttp). Required Access Level: ModifyAccessTokens
 
 ### Example
 
@@ -478,9 +484,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\SecurityApi(
@@ -489,14 +495,15 @@ $apiInstance = new ElasticEmail\Api\SecurityApi(
     new GuzzleHttp\Client(),
     $config
 );
-$name = 'name_example'; // string | Name of the SMTP Credential
-$smtp_credentials_payload = new \ElasticEmail\Model\SmtpCredentialsPayload(); // \ElasticEmail\Model\SmtpCredentialsPayload
+$name = 'name_example'; // string | The SMTP username of the credential.
+$smtp_credential_changes = new \ElasticEmail\Model\SmtpCredentialChanges(); // \ElasticEmail\Model\SmtpCredentialChanges | Values to change
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->securitySmtpByNamePut($name, $smtp_credentials_payload);
+    $result = $apiInstance->securitySmtpByNamePatch($name, $smtp_credential_changes, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
-    echo 'Exception when calling SecurityApi->securitySmtpByNamePut: ', $e->getMessage(), PHP_EOL;
+    echo 'Exception when calling SecurityApi->securitySmtpByNamePatch: ', $e->getMessage(), PHP_EOL;
 }
 ```
 
@@ -504,12 +511,13 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **name** | **string**| Name of the SMTP Credential | |
-| **smtp_credentials_payload** | [**\ElasticEmail\Model\SmtpCredentialsPayload**](../Model/SmtpCredentialsPayload.md)|  | |
+| **name** | **string**| The SMTP username of the credential. | |
+| **smtp_credential_changes** | [**\ElasticEmail\Model\SmtpCredentialChanges**](../Model/SmtpCredentialChanges.md)| Values to change | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\SmtpCredentials**](../Model/SmtpCredentials.md)
+[**\ElasticEmail\Model\SmtpCredentialDetailsApi5Envelope**](../Model/SmtpCredentialDetailsApi5Envelope.md)
 
 ### Authorization
 
@@ -518,7 +526,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: `application/json`
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -527,12 +535,12 @@ try {
 ## `securitySmtpGet()`
 
 ```php
-securitySmtpGet($subaccount): \ElasticEmail\Model\SmtpCredentials[]
+securitySmtpGet($x_elastic_email_impersonate_as): \ElasticEmail\Model\SmtpCredentialDetailsListApi5Envelope
 ```
 
 List SMTP Credentials
 
-List all your existing SMTP Credentials. Required Access Level: ViewAccessTokens
+Returns every SMTP credential of the account. Passwords are never included. Required Access Level: ViewAccessTokens
 
 ### Example
 
@@ -542,9 +550,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\SecurityApi(
@@ -553,10 +561,10 @@ $apiInstance = new ElasticEmail\Api\SecurityApi(
     new GuzzleHttp\Client(),
     $config
 );
-$subaccount = 'subaccount_example'; // string | Email of the subaccount of which credentials should be listed
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->securitySmtpGet($subaccount);
+    $result = $apiInstance->securitySmtpGet($x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling SecurityApi->securitySmtpGet: ', $e->getMessage(), PHP_EOL;
@@ -567,11 +575,11 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **subaccount** | **string**| Email of the subaccount of which credentials should be listed | [optional] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\SmtpCredentials[]**](../Model/SmtpCredentials.md)
+[**\ElasticEmail\Model\SmtpCredentialDetailsListApi5Envelope**](../Model/SmtpCredentialDetailsListApi5Envelope.md)
 
 ### Authorization
 
@@ -580,7 +588,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -589,12 +597,12 @@ try {
 ## `securitySmtpPost()`
 
 ```php
-securitySmtpPost($smtp_credentials_payload): \ElasticEmail\Model\NewSmtpCredentials
+securitySmtpPost($smtp_credential_to_add, $x_elastic_email_impersonate_as): \ElasticEmail\Model\NewSmtpCredentialApi5Envelope
 ```
 
 Add SMTP Credential
 
-Add new SMTP Credential. Required Access Level: ModifyAccessTokens
+Creates an SMTP credential and returns its password. The password is returned in this response only and can never be read again, by any operation: store it before doing anything else. If it is lost, delete the credential and create a new one. The credential can only send email over SMTP, using Name as the username; the key making this call must itself be able to send (SendHttp). To create a credential for a sub-account, send the sub-account's email in the X-ElasticEmail-ImpersonateAs header. Required Access Level: ModifyAccessTokens
 
 ### Example
 
@@ -604,9 +612,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\SecurityApi(
@@ -615,10 +623,11 @@ $apiInstance = new ElasticEmail\Api\SecurityApi(
     new GuzzleHttp\Client(),
     $config
 );
-$smtp_credentials_payload = new \ElasticEmail\Model\SmtpCredentialsPayload(); // \ElasticEmail\Model\SmtpCredentialsPayload
+$smtp_credential_to_add = new \ElasticEmail\Model\SmtpCredentialToAdd(); // \ElasticEmail\Model\SmtpCredentialToAdd | SMTP credential to create
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->securitySmtpPost($smtp_credentials_payload);
+    $result = $apiInstance->securitySmtpPost($smtp_credential_to_add, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling SecurityApi->securitySmtpPost: ', $e->getMessage(), PHP_EOL;
@@ -629,11 +638,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **smtp_credentials_payload** | [**\ElasticEmail\Model\SmtpCredentialsPayload**](../Model/SmtpCredentialsPayload.md)|  | |
+| **smtp_credential_to_add** | [**\ElasticEmail\Model\SmtpCredentialToAdd**](../Model/SmtpCredentialToAdd.md)| SMTP credential to create | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\NewSmtpCredentials**](../Model/NewSmtpCredentials.md)
+[**\ElasticEmail\Model\NewSmtpCredentialApi5Envelope**](../Model/NewSmtpCredentialApi5Envelope.md)
 
 ### Authorization
 
@@ -642,7 +652,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: `application/json`
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)

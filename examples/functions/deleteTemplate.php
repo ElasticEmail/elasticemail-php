@@ -1,7 +1,7 @@
 <?php
 /*
 * API Docs
-* https://elasticemail.com/developers/api-documentation/rest-api#operation/templatesByNameDelete
+* https://docs.elasticemail.com/docs/api-reference/v5/templates/delete-template
 *
 * Snippets
 * https://github.com/ElasticEmail/elasticemail-php
@@ -14,9 +14,9 @@ if (!$apiKey) {
     throw new RuntimeException('Set the ELASTICEMAIL_API_KEY environment variable');
 }
 
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', $apiKey);
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', $apiKey);
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 $apiInstance = new ElasticEmail\Api\TemplatesApi(
     // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
@@ -28,8 +28,8 @@ $apiInstance = new ElasticEmail\Api\TemplatesApi(
 $name = "My New Template"; // string | Name of the template.
 
 try {
-    $apiInstance->templatesByNameDelete($name);
+    $apiInstance->templatesByTemplatenameDelete($name);
     echo 'Template deleted', PHP_EOL;
-} catch (Exception $e) {
-    echo 'Exception when calling TemplatesApi->templatesByNameDelete: ', $e->getMessage(), PHP_EOL;
+} catch (ElasticEmail\ApiException $e) {
+    echo 'Exception when calling TemplatesApi->templatesByTemplatenameDelete: ', $e->getCode(), ' ', $e->getResponseObject()?->getCode() ?? $e->getMessage(), PHP_EOL;
 }

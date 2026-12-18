@@ -24,7 +24,7 @@ $apiKey = getenv('ELASTICEMAIL_API_KEY');
 if (!$apiKey) {
     throw new RuntimeException('Set the ELASTICEMAIL_API_KEY environment variable');
 }
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', $apiKey);
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', $apiKey);
 ```
 
 Create an instance of ContactsApi that will be used to delete contacts.
@@ -36,12 +36,12 @@ $apiInstance = new ElasticEmail\Api\ContactsApi(
 );
 ```
 
-> Find out more by checking our API's documentation: https://elasticemail.com/developers/api-documentation/rest-api#operation/contactsDeletePost
+> Find out more by checking our API's documentation: https://docs.elasticemail.com/docs/api-reference/v5/contacts/delete-contacts
 
-Create an `EmailsPayload` object with the emails of the contacts to delete:
+Create a `ContactSelectionByEmails` object with the emails of the contacts to delete. To delete the contacts that match a rule instead, use `contactsDeleteByRulePost`:
 
 ```php
-$emails_payload = new \ElasticEmail\Model\EmailsPayload([
+$emails_payload = new \ElasticEmail\Model\ContactSelectionByEmails([
     "emails" => ["johnsmith@domain.com", "johndoe@domain.com"]
 ]);
 ```
@@ -62,21 +62,21 @@ if (!$apiKey) {
     throw new RuntimeException('Set the ELASTICEMAIL_API_KEY environment variable');
 }
 
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', $apiKey);
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', $apiKey);
 
 $apiInstance = new ElasticEmail\Api\ContactsApi(
     new GuzzleHttp\Client(),
     $config
 );
 
-$emails_payload = new \ElasticEmail\Model\EmailsPayload([
+$emails_payload = new \ElasticEmail\Model\ContactSelectionByEmails([
     "emails" => ["johnsmith@domain.com", "johndoe@domain.com"]
 ]);
 
 try {
     $apiInstance->contactsDeletePost($emails_payload);
     echo 'Contacts deleted', PHP_EOL;
-} catch (Exception $e) {
-    echo 'Exception when calling ContactsApi->contactsDeletePost: ', $e->getMessage(), PHP_EOL;
+} catch (ElasticEmail\ApiException $e) {
+    echo 'Exception when calling ContactsApi->contactsDeletePost: ', $e->getCode(), ' ', $e->getResponseObject()?->getCode() ?? $e->getMessage(), PHP_EOL;
 }
 ```

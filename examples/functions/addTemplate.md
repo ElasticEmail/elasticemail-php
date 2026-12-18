@@ -24,7 +24,7 @@ $apiKey = getenv('ELASTICEMAIL_API_KEY');
 if (!$apiKey) {
     throw new RuntimeException('Set the ELASTICEMAIL_API_KEY environment variable');
 }
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', $apiKey);
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', $apiKey);
 ```
 
 Get client instance:
@@ -48,13 +48,13 @@ Create an object with details about new template:
 - Body – specify acctual body content eg. in HTML, PlainText or both
 - TemplateScope – specify scope, "Personal" template won't be shared, "Global" template can be shared with your sub accounts.
 
-> Find out more by checking our API's documentation: https://elasticemail.com/developers/api-documentation/rest-api#operation/templatesPost
+> Find out more by checking our API's documentation: https://docs.elasticemail.com/docs/api-reference/v5/templates/add-template
 
 ```php
-$template_payload = new \ElasticEmail\Model\TemplatePayload([
+$template_payload = new \ElasticEmail\Model\TemplateToSave([
     "name" => "My New Template",
     "subject" => "Newsletter",
-    "body" => [new \ElasticEmail\Model\BodyPart([
+    "body" => [new \ElasticEmail\Model\TemplateBodyPart([
         "content_type" => "HTML",
         "content" => '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
         <html xmlns="http://www.w3.org/1999/xhtml" lang="EN">
@@ -96,17 +96,17 @@ if (!$apiKey) {
     throw new RuntimeException('Set the ELASTICEMAIL_API_KEY environment variable');
 }
 
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', $apiKey);
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', $apiKey);
 
 $apiInstance = new ElasticEmail\Api\TemplatesApi(
     new GuzzleHttp\Client(),
     $config
 );
 
-$template_payload = new \ElasticEmail\Model\TemplatePayload([
+$template_payload = new \ElasticEmail\Model\TemplateToSave([
     "name" => "My New Template",
     "subject" => "Newsletter",
-    "body" => [new \ElasticEmail\Model\BodyPart([
+    "body" => [new \ElasticEmail\Model\TemplateBodyPart([
         "content_type" => "HTML",
         "content" => '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
         <html xmlns="http://www.w3.org/1999/xhtml" lang="EN">
@@ -133,7 +133,7 @@ $template_payload = new \ElasticEmail\Model\TemplatePayload([
 
 try {
     $response = $apiInstance->templatesPost($template_payload);
-} catch (Exception $e) {
-    echo 'Exception when calling TemplatesApi->templatesPost: ', $e->getMessage(), PHP_EOL;
+} catch (ElasticEmail\ApiException $e) {
+    echo 'Exception when calling TemplatesApi->templatesPost: ', $e->getCode(), ' ', $e->getResponseObject()?->getCode() ?? $e->getMessage(), PHP_EOL;
 }
 ```

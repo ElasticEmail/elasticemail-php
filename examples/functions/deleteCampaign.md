@@ -24,7 +24,7 @@ $apiKey = getenv('ELASTICEMAIL_API_KEY');
 if (!$apiKey) {
     throw new RuntimeException('Set the ELASTICEMAIL_API_KEY environment variable');
 }
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', $apiKey);
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', $apiKey);
 ```
 
 Create an instance of CampaignsApi that will be used to delete a campaign.
@@ -38,11 +38,11 @@ $apiInstance = new ElasticEmail\Api\CampaignsApi(
 
 The only thing you need to specify is a campaign name
 
-> Find out more by checking our API's documentation: https://elasticemail.com/developers/api-documentation/rest-api#operation/campaignsByNameDelete
+> Find out more by checking our API's documentation: https://docs.elasticemail.com/docs/api-reference/v5/campaigns/delete-campaign
 
 ```php
 $name = "My Campaign 1";
-$response = $apiInstance->campaignsByNameDelete($name);
+$response = $apiInstance->campaignsByCampaignnameDelete($name);
 ```
 
 ## The whole code to copy and paste:
@@ -55,7 +55,7 @@ if (!$apiKey) {
     throw new RuntimeException('Set the ELASTICEMAIL_API_KEY environment variable');
 }
 
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', $apiKey);
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', $apiKey);
 
 $apiInstance = new ElasticEmail\Api\CampaignsApi(
     new GuzzleHttp\Client(),
@@ -65,8 +65,8 @@ $apiInstance = new ElasticEmail\Api\CampaignsApi(
 $name = "My Campaign 1";
 
 try {
-    $response = $apiInstance->campaignsByNameDelete($name);
-} catch (Exception $e) {
-    echo 'Exception when calling CampaignsApi->campaignsByNameDelete: ', $e->getMessage(), PHP_EOL;
+    $response = $apiInstance->campaignsByCampaignnameDelete($name);
+} catch (ElasticEmail\ApiException $e) {
+    echo 'Exception when calling CampaignsApi->campaignsByCampaignnameDelete: ', $e->getCode(), ' ', $e->getResponseObject()?->getCode() ?? $e->getMessage(), PHP_EOL;
 }
 ```

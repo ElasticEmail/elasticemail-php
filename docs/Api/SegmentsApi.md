@@ -1,27 +1,27 @@
 # ElasticEmail\SegmentsApi
 
-Manages your segments - dynamically created lists of contacts. Help for building a segment rule can be found here: https://help.elasticemail.com/en/articles/5162182-segment-rules
+Segments: the account&#39;s contacts that match a rule, worked out each time a segment is used. Every account also has the built-in segment &#39;All Contacts&#39;, which selects every contact. Help with rules: https://help.elasticemail.com/en/articles/5162182-segment-rules
 
-All URIs are relative to https://api.elasticemail.com/v4, except if the operation defines another base path.
+All URIs are relative to https://api.elasticemail.com/v5, except if the operation defines another base path.
 
 | Method | HTTP request | Description |
 | ------------- | ------------- | ------------- |
-| [**segmentsByNameDelete()**](SegmentsApi.md#segmentsByNameDelete) | **DELETE** /segments/{name} | Delete Segment |
-| [**segmentsByNameGet()**](SegmentsApi.md#segmentsByNameGet) | **GET** /segments/{name} | Load Segment |
-| [**segmentsByNamePut()**](SegmentsApi.md#segmentsByNamePut) | **PUT** /segments/{name} | Update Segment |
-| [**segmentsGet()**](SegmentsApi.md#segmentsGet) | **GET** /segments | Load Segments |
+| [**segmentsBySegmentnameDelete()**](SegmentsApi.md#segmentsBySegmentnameDelete) | **DELETE** /segments/{segmentName} | Delete Segment |
+| [**segmentsBySegmentnameGet()**](SegmentsApi.md#segmentsBySegmentnameGet) | **GET** /segments/{segmentName} | Get Segment |
+| [**segmentsBySegmentnamePatch()**](SegmentsApi.md#segmentsBySegmentnamePatch) | **PATCH** /segments/{segmentName} | Update Segment |
+| [**segmentsGet()**](SegmentsApi.md#segmentsGet) | **GET** /segments | List Segments |
 | [**segmentsPost()**](SegmentsApi.md#segmentsPost) | **POST** /segments | Add Segment |
 
 
-## `segmentsByNameDelete()`
+## `segmentsBySegmentnameDelete()`
 
 ```php
-segmentsByNameDelete($name)
+segmentsBySegmentnameDelete($segment_name, $x_elastic_email_impersonate_as): \ElasticEmail\Model\Api5Envelope
 ```
 
 Delete Segment
 
-Delete an existing segment. Required Access Level: ModifyContacts
+Permanently deletes a segment. Its contacts are not changed. The built-in segment 'All Contacts' cannot be deleted. Required Access Level: ModifyContacts
 
 ### Example
 
@@ -31,9 +31,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\SegmentsApi(
@@ -42,74 +42,14 @@ $apiInstance = new ElasticEmail\Api\SegmentsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$name = My Segment 1; // string | Name of your segment.
+$segment_name = 'segment_name_example'; // string | Exact segment name.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $apiInstance->segmentsByNameDelete($name);
-} catch (Exception $e) {
-    echo 'Exception when calling SegmentsApi->segmentsByNameDelete: ', $e->getMessage(), PHP_EOL;
-}
-```
-
-### Parameters
-
-| Name | Type | Description  | Notes |
-| ------------- | ------------- | ------------- | ------------- |
-| **name** | **string**| Name of your segment. | |
-
-### Return type
-
-void (empty response body)
-
-### Authorization
-
-[apikey](../../README.md#apikey)
-
-### HTTP request headers
-
-- **Content-Type**: Not defined
-- **Accept**: Not defined
-
-[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
-[[Back to Model list]](../../README.md#models)
-[[Back to README]](../../README.md)
-
-## `segmentsByNameGet()`
-
-```php
-segmentsByNameGet($name): \ElasticEmail\Model\Segment
-```
-
-Load Segment
-
-Returns details for the specified segment. Required Access Level: ViewContacts
-
-### Example
-
-```php
-<?php
-require_once(__DIR__ . '/vendor/autoload.php');
-
-
-// Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
-// Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
-
-
-$apiInstance = new ElasticEmail\Api\SegmentsApi(
-    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
-    // This is optional, `GuzzleHttp\Client` will be used as default.
-    new GuzzleHttp\Client(),
-    $config
-);
-$name = 'name_example'; // string | Name of the segment you want to load. Will load all contacts if the 'All Contacts' name has been provided
-
-try {
-    $result = $apiInstance->segmentsByNameGet($name);
+    $result = $apiInstance->segmentsBySegmentnameDelete($segment_name, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
-    echo 'Exception when calling SegmentsApi->segmentsByNameGet: ', $e->getMessage(), PHP_EOL;
+    echo 'Exception when calling SegmentsApi->segmentsBySegmentnameDelete: ', $e->getMessage(), PHP_EOL;
 }
 ```
 
@@ -117,11 +57,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **name** | **string**| Name of the segment you want to load. Will load all contacts if the &#39;All Contacts&#39; name has been provided | |
+| **segment_name** | **string**| Exact segment name. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\Segment**](../Model/Segment.md)
+[**\ElasticEmail\Model\Api5Envelope**](../Model/Api5Envelope.md)
 
 ### Authorization
 
@@ -130,21 +71,85 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
 [[Back to README]](../../README.md)
 
-## `segmentsByNamePut()`
+## `segmentsBySegmentnameGet()`
 
 ```php
-segmentsByNamePut($name, $segment_payload): \ElasticEmail\Model\Segment
+segmentsBySegmentnameGet($segment_name, $x_elastic_email_impersonate_as): \ElasticEmail\Model\SegmentDetailsApi5Envelope
+```
+
+Get Segment
+
+Returns one segment. The name 'All Contacts' returns the built-in segment of every contact, which every account has. An account without marketing features has no other segments. Required Access Level: ViewContacts
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure API key authorization: apikey
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
+// Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
+
+
+$apiInstance = new ElasticEmail\Api\SegmentsApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$segment_name = 'segment_name_example'; // string | Exact segment name.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
+
+try {
+    $result = $apiInstance->segmentsBySegmentnameGet($segment_name, $x_elastic_email_impersonate_as);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling SegmentsApi->segmentsBySegmentnameGet: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **segment_name** | **string**| Exact segment name. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
+
+### Return type
+
+[**\ElasticEmail\Model\SegmentDetailsApi5Envelope**](../Model/SegmentDetailsApi5Envelope.md)
+
+### Authorization
+
+[apikey](../../README.md#apikey)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`, `application/problem+json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `segmentsBySegmentnamePatch()`
+
+```php
+segmentsBySegmentnamePatch($segment_name, $segment_changes, $x_elastic_email_impersonate_as): \ElasticEmail\Model\SegmentDetailsApi5Envelope
 ```
 
 Update Segment
 
-Rename or change RULE for your segment. Required Access Level: ModifyContacts
+Renames a segment or changes its rule. Only the fields in the body change: a field left out, or sent as null, keeps its current value. A new rule needs at least one complete condition, as when the segment is created. Campaigns that use the segment follow a rename. The built-in segment 'All Contacts' cannot be changed. Required Access Level: ModifyContacts
 
 ### Example
 
@@ -154,9 +159,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\SegmentsApi(
@@ -165,14 +170,15 @@ $apiInstance = new ElasticEmail\Api\SegmentsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$name = My Segment 1; // string | Name of your segment.
-$segment_payload = new \ElasticEmail\Model\SegmentPayload(); // \ElasticEmail\Model\SegmentPayload
+$segment_name = 'segment_name_example'; // string | Exact current segment name.
+$segment_changes = new \ElasticEmail\Model\SegmentChanges(); // \ElasticEmail\Model\SegmentChanges | Values to change.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->segmentsByNamePut($name, $segment_payload);
+    $result = $apiInstance->segmentsBySegmentnamePatch($segment_name, $segment_changes, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
-    echo 'Exception when calling SegmentsApi->segmentsByNamePut: ', $e->getMessage(), PHP_EOL;
+    echo 'Exception when calling SegmentsApi->segmentsBySegmentnamePatch: ', $e->getMessage(), PHP_EOL;
 }
 ```
 
@@ -180,12 +186,13 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **name** | **string**| Name of your segment. | |
-| **segment_payload** | [**\ElasticEmail\Model\SegmentPayload**](../Model/SegmentPayload.md)|  | |
+| **segment_name** | **string**| Exact current segment name. | |
+| **segment_changes** | [**\ElasticEmail\Model\SegmentChanges**](../Model/SegmentChanges.md)| Values to change. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\Segment**](../Model/Segment.md)
+[**\ElasticEmail\Model\SegmentDetailsApi5Envelope**](../Model/SegmentDetailsApi5Envelope.md)
 
 ### Authorization
 
@@ -194,7 +201,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: `application/json`
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -203,12 +210,12 @@ try {
 ## `segmentsGet()`
 
 ```php
-segmentsGet($limit, $offset): \ElasticEmail\Model\Segment[]
+segmentsGet($limit, $offset, $x_elastic_email_impersonate_as): \ElasticEmail\Model\SegmentDetailsListApi5Envelope
 ```
 
-Load Segments
+List Segments
 
-Returns a list of all your available Segments. Required Access Level: ViewContacts
+Returns the account's segments, oldest first. The built-in segment 'All Contacts' is not listed; read it by name. An account without marketing features has no segments. Required Access Level: ViewContacts
 
 ### Example
 
@@ -218,9 +225,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\SegmentsApi(
@@ -229,11 +236,12 @@ $apiInstance = new ElasticEmail\Api\SegmentsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$limit = 100; // int | Maximum number of returned items.
-$offset = 20; // int | How many items should be returned ahead.
+$limit = 50; // int | How many segments to return.
+$offset = 0; // int | How many segments to skip.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->segmentsGet($limit, $offset);
+    $result = $apiInstance->segmentsGet($limit, $offset, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling SegmentsApi->segmentsGet: ', $e->getMessage(), PHP_EOL;
@@ -244,12 +252,13 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **limit** | **int**| Maximum number of returned items. | [optional] |
-| **offset** | **int**| How many items should be returned ahead. | [optional] |
+| **limit** | **int**| How many segments to return. | [optional] [default to 50] |
+| **offset** | **int**| How many segments to skip. | [optional] [default to 0] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\Segment[]**](../Model/Segment.md)
+[**\ElasticEmail\Model\SegmentDetailsListApi5Envelope**](../Model/SegmentDetailsListApi5Envelope.md)
 
 ### Authorization
 
@@ -258,7 +267,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -267,12 +276,12 @@ try {
 ## `segmentsPost()`
 
 ```php
-segmentsPost($segment_payload): \ElasticEmail\Model\Segment
+segmentsPost($segment_to_add, $x_elastic_email_impersonate_as): \ElasticEmail\Model\SegmentDetailsApi5Envelope
 ```
 
 Add Segment
 
-Add a new segment, based on specified RULE. Required Access Level: ModifyContacts
+Creates a segment from a rule with at least one complete condition. A rule with none, such as All, would select every contact and is refused: campaigns reach every contact through the built-in segment 'All Contacts'. Required Access Level: ModifyContacts
 
 ### Example
 
@@ -282,9 +291,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\SegmentsApi(
@@ -293,10 +302,11 @@ $apiInstance = new ElasticEmail\Api\SegmentsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$segment_payload = new \ElasticEmail\Model\SegmentPayload(); // \ElasticEmail\Model\SegmentPayload
+$segment_to_add = new \ElasticEmail\Model\SegmentToAdd(); // \ElasticEmail\Model\SegmentToAdd | The segment to create.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->segmentsPost($segment_payload);
+    $result = $apiInstance->segmentsPost($segment_to_add, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling SegmentsApi->segmentsPost: ', $e->getMessage(), PHP_EOL;
@@ -307,11 +317,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **segment_payload** | [**\ElasticEmail\Model\SegmentPayload**](../Model/SegmentPayload.md)|  | |
+| **segment_to_add** | [**\ElasticEmail\Model\SegmentToAdd**](../Model/SegmentToAdd.md)| The segment to create. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\Segment**](../Model/Segment.md)
+[**\ElasticEmail\Model\SegmentDetailsApi5Envelope**](../Model/SegmentDetailsApi5Envelope.md)
 
 ### Authorization
 
@@ -320,7 +331,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: `application/json`
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)

@@ -1,31 +1,36 @@
 # ElasticEmail\ContactsApi
 
-Methods used to manage your Contacts.
+Contacts: the account&#39;s email addresses, with their status, consent, custom fields and email activity.
 
-All URIs are relative to https://api.elasticemail.com/v4, except if the operation defines another base path.
+All URIs are relative to https://api.elasticemail.com/v5, except if the operation defines another base path.
 
 | Method | HTTP request | Description |
 | ------------- | ------------- | ------------- |
 | [**contactsByEmailDelete()**](ContactsApi.md#contactsByEmailDelete) | **DELETE** /contacts/{email} | Delete Contact |
-| [**contactsByEmailGet()**](ContactsApi.md#contactsByEmailGet) | **GET** /contacts/{email} | Load Contact |
-| [**contactsByEmailPut()**](ContactsApi.md#contactsByEmailPut) | **PUT** /contacts/{email} | Update Contact |
-| [**contactsDeletePost()**](ContactsApi.md#contactsDeletePost) | **POST** /contacts/delete | Delete Contacts Bulk |
-| [**contactsExportByIdStatusGet()**](ContactsApi.md#contactsExportByIdStatusGet) | **GET** /contacts/export/{id}/status | Check Export Status |
+| [**contactsByEmailGet()**](ContactsApi.md#contactsByEmailGet) | **GET** /contacts/{email} | Get Contact |
+| [**contactsByEmailHistoryGet()**](ContactsApi.md#contactsByEmailHistoryGet) | **GET** /contacts/{email}/history | Load Contact History |
+| [**contactsByEmailPatch()**](ContactsApi.md#contactsByEmailPatch) | **PATCH** /contacts/{email} | Update Contact |
+| [**contactsDeleteByRulePost()**](ContactsApi.md#contactsDeleteByRulePost) | **POST** /contacts/delete/by-rule | Delete Contacts by Rule |
+| [**contactsDeletePost()**](ContactsApi.md#contactsDeletePost) | **POST** /contacts/delete | Delete Contacts |
+| [**contactsExportAllPost()**](ContactsApi.md#contactsExportAllPost) | **POST** /contacts/export/all | Export All Contacts |
+| [**contactsExportByIdStatusGet()**](ContactsApi.md#contactsExportByIdStatusGet) | **GET** /contacts/export/{id}/status | Get Contact Export Status |
+| [**contactsExportByRulePost()**](ContactsApi.md#contactsExportByRulePost) | **POST** /contacts/export/by-rule | Export Contacts by Rule |
 | [**contactsExportPost()**](ContactsApi.md#contactsExportPost) | **POST** /contacts/export | Export Contacts |
-| [**contactsGet()**](ContactsApi.md#contactsGet) | **GET** /contacts | Load Contacts |
-| [**contactsImportPost()**](ContactsApi.md#contactsImportPost) | **POST** /contacts/import | Upload Contacts |
-| [**contactsPost()**](ContactsApi.md#contactsPost) | **POST** /contacts | Add Contact |
+| [**contactsGet()**](ContactsApi.md#contactsGet) | **GET** /contacts | List Contacts |
+| [**contactsImportFromUrlPost()**](ContactsApi.md#contactsImportFromUrlPost) | **POST** /contacts/import/from-url | Import Contacts from URL |
+| [**contactsImportPost()**](ContactsApi.md#contactsImportPost) | **POST** /contacts/import | Import Contacts |
+| [**contactsPost()**](ContactsApi.md#contactsPost) | **POST** /contacts | Add Contacts |
 
 
 ## `contactsByEmailDelete()`
 
 ```php
-contactsByEmailDelete($email)
+contactsByEmailDelete($email, $x_elastic_email_impersonate_as): \ElasticEmail\Model\ContactDetailsApi5Envelope
 ```
 
 Delete Contact
 
-Deletes the provided contact. Required Access Level: ModifyContacts
+Deletes a contact and returns it as it was. The contact leaves its automations, and email still waiting to be sent to it is cancelled. Required Access Level: ModifyContacts
 
 ### Example
 
@@ -35,9 +40,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\ContactsApi(
@@ -46,10 +51,12 @@ $apiInstance = new ElasticEmail\Api\ContactsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$email = mail@example.com; // string | Proper email address.
+$email = 'email_example'; // string | The contact's email address.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $apiInstance->contactsByEmailDelete($email);
+    $result = $apiInstance->contactsByEmailDelete($email, $x_elastic_email_impersonate_as);
+    print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling ContactsApi->contactsByEmailDelete: ', $e->getMessage(), PHP_EOL;
 }
@@ -59,11 +66,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **email** | **string**| Proper email address. | |
+| **email** | **string**| The contact&#39;s email address. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-void (empty response body)
+[**\ElasticEmail\Model\ContactDetailsApi5Envelope**](../Model/ContactDetailsApi5Envelope.md)
 
 ### Authorization
 
@@ -72,7 +80,7 @@ void (empty response body)
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: Not defined
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -81,12 +89,12 @@ void (empty response body)
 ## `contactsByEmailGet()`
 
 ```php
-contactsByEmailGet($email): \ElasticEmail\Model\Contact
+contactsByEmailGet($email, $x_elastic_email_impersonate_as): \ElasticEmail\Model\ContactDetailsApi5Envelope
 ```
 
-Load Contact
+Get Contact
 
-Load detailed contact information for specified email. Required Access Level: ViewContacts
+Returns one contact, with the reasons its status stops marketing or transactional email, if it does. Required Access Level: ViewContacts
 
 ### Example
 
@@ -96,9 +104,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\ContactsApi(
@@ -107,10 +115,11 @@ $apiInstance = new ElasticEmail\Api\ContactsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$email = mail@example.com; // string | Proper email address.
+$email = 'email_example'; // string | The contact's email address.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->contactsByEmailGet($email);
+    $result = $apiInstance->contactsByEmailGet($email, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling ContactsApi->contactsByEmailGet: ', $e->getMessage(), PHP_EOL;
@@ -121,11 +130,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **email** | **string**| Proper email address. | |
+| **email** | **string**| The contact&#39;s email address. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\Contact**](../Model/Contact.md)
+[**\ElasticEmail\Model\ContactDetailsApi5Envelope**](../Model/ContactDetailsApi5Envelope.md)
 
 ### Authorization
 
@@ -134,21 +144,21 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
 [[Back to README]](../../README.md)
 
-## `contactsByEmailPut()`
+## `contactsByEmailHistoryGet()`
 
 ```php
-contactsByEmailPut($email, $contact_update_payload): \ElasticEmail\Model\Contact
+contactsByEmailHistoryGet($email, $limit, $offset, $x_elastic_email_impersonate_as): \ElasticEmail\Model\ContactHistoryEventListApi5Envelope
 ```
 
-Update Contact
+Load Contact History
 
-Update selected contact. Omitted contact's fields will not be changed. Required Access Level: ModifyContacts
+Returns a contact's history, newest first: opens, clicks, bounces, unsubscribes, status changes and the like. The account keeps it only while its contact history option is on. Required Access Level: ViewContacts
 
 ### Example
 
@@ -158,9 +168,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\ContactsApi(
@@ -169,14 +179,16 @@ $apiInstance = new ElasticEmail\Api\ContactsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$email = mail@example.com; // string | Proper email address.
-$contact_update_payload = new \ElasticEmail\Model\ContactUpdatePayload(); // \ElasticEmail\Model\ContactUpdatePayload
+$email = 'email_example'; // string | The contact's email address.
+$limit = 50; // int | How many events to return.
+$offset = 0; // int | How many events to skip.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->contactsByEmailPut($email, $contact_update_payload);
+    $result = $apiInstance->contactsByEmailHistoryGet($email, $limit, $offset, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
-    echo 'Exception when calling ContactsApi->contactsByEmailPut: ', $e->getMessage(), PHP_EOL;
+    echo 'Exception when calling ContactsApi->contactsByEmailHistoryGet: ', $e->getMessage(), PHP_EOL;
 }
 ```
 
@@ -184,12 +196,80 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **email** | **string**| Proper email address. | |
-| **contact_update_payload** | [**\ElasticEmail\Model\ContactUpdatePayload**](../Model/ContactUpdatePayload.md)|  | |
+| **email** | **string**| The contact&#39;s email address. | |
+| **limit** | **int**| How many events to return. | [optional] [default to 50] |
+| **offset** | **int**| How many events to skip. | [optional] [default to 0] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\Contact**](../Model/Contact.md)
+[**\ElasticEmail\Model\ContactHistoryEventListApi5Envelope**](../Model/ContactHistoryEventListApi5Envelope.md)
+
+### Authorization
+
+[apikey](../../README.md#apikey)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`, `application/problem+json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `contactsByEmailPatch()`
+
+```php
+contactsByEmailPatch($email, $contact_changes, $x_elastic_email_impersonate_as): \ElasticEmail\Model\ContactDetailsApi5Envelope
+```
+
+Update Contact
+
+Changes a contact's first name, last name or custom field values. Only the fields given change: a field left out keeps its value, and an empty value clears it. Custom fields the account does not have are ignored, and a note names them. The status and consent do not change here. Required Access Level: ModifyContacts
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure API key authorization: apikey
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
+// Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
+
+
+$apiInstance = new ElasticEmail\Api\ContactsApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$email = 'email_example'; // string | The contact's email address.
+$contact_changes = new \ElasticEmail\Model\ContactChanges(); // \ElasticEmail\Model\ContactChanges | The fields to change.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
+
+try {
+    $result = $apiInstance->contactsByEmailPatch($email, $contact_changes, $x_elastic_email_impersonate_as);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling ContactsApi->contactsByEmailPatch: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **email** | **string**| The contact&#39;s email address. | |
+| **contact_changes** | [**\ElasticEmail\Model\ContactChanges**](../Model/ContactChanges.md)| The fields to change. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
+
+### Return type
+
+[**\ElasticEmail\Model\ContactDetailsApi5Envelope**](../Model/ContactDetailsApi5Envelope.md)
 
 ### Authorization
 
@@ -198,21 +278,21 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: `application/json`
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
 [[Back to README]](../../README.md)
 
-## `contactsDeletePost()`
+## `contactsDeleteByRulePost()`
 
 ```php
-contactsDeletePost($emails_payload)
+contactsDeleteByRulePost($contact_selection_by_rule, $x_elastic_email_impersonate_as): \ElasticEmail\Model\ContactsDeletedApi5Envelope
 ```
 
-Delete Contacts Bulk
+Delete Contacts by Rule
 
-Deletes provided contacts in bulk. Required Access Level: ModifyContacts
+Deletes the contacts that match a rule, and returns how many it deleted. The rule needs at least one complete condition; no operation deletes every contact. Deleted contacts leave their automations, but email already waiting to be sent to them is still sent; delete contacts by address to cancel it. Required Access Level: ModifyContacts
 
 ### Example
 
@@ -222,9 +302,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\ContactsApi(
@@ -233,10 +313,76 @@ $apiInstance = new ElasticEmail\Api\ContactsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$emails_payload = new \ElasticEmail\Model\EmailsPayload(); // \ElasticEmail\Model\EmailsPayload | Provide either rule or a list of emails, not both.
+$contact_selection_by_rule = new \ElasticEmail\Model\ContactSelectionByRule(); // \ElasticEmail\Model\ContactSelectionByRule | The rule that selects the contacts to delete.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $apiInstance->contactsDeletePost($emails_payload);
+    $result = $apiInstance->contactsDeleteByRulePost($contact_selection_by_rule, $x_elastic_email_impersonate_as);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling ContactsApi->contactsDeleteByRulePost: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **contact_selection_by_rule** | [**\ElasticEmail\Model\ContactSelectionByRule**](../Model/ContactSelectionByRule.md)| The rule that selects the contacts to delete. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
+
+### Return type
+
+[**\ElasticEmail\Model\ContactsDeletedApi5Envelope**](../Model/ContactsDeletedApi5Envelope.md)
+
+### Authorization
+
+[apikey](../../README.md#apikey)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `contactsDeletePost()`
+
+```php
+contactsDeletePost($contact_selection_by_emails, $x_elastic_email_impersonate_as): \ElasticEmail\Model\ContactDeletionsApi5Envelope
+```
+
+Delete Contacts
+
+Deletes contacts by address, up to 1,000. The response says, for each address, whether its contact was deleted or does not exist. Deleted contacts leave their automations. Email still waiting to be sent to every address given is cancelled, whether or not the account has a contact with it. No operation deletes every contact. Required Access Level: ModifyContacts
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure API key authorization: apikey
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
+// Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
+
+
+$apiInstance = new ElasticEmail\Api\ContactsApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$contact_selection_by_emails = new \ElasticEmail\Model\ContactSelectionByEmails(); // \ElasticEmail\Model\ContactSelectionByEmails | Addresses of the contacts to delete.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
+
+try {
+    $result = $apiInstance->contactsDeletePost($contact_selection_by_emails, $x_elastic_email_impersonate_as);
+    print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling ContactsApi->contactsDeletePost: ', $e->getMessage(), PHP_EOL;
 }
@@ -246,11 +392,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **emails_payload** | [**\ElasticEmail\Model\EmailsPayload**](../Model/EmailsPayload.md)| Provide either rule or a list of emails, not both. | |
+| **contact_selection_by_emails** | [**\ElasticEmail\Model\ContactSelectionByEmails**](../Model/ContactSelectionByEmails.md)| Addresses of the contacts to delete. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-void (empty response body)
+[**\ElasticEmail\Model\ContactDeletionsApi5Envelope**](../Model/ContactDeletionsApi5Envelope.md)
 
 ### Authorization
 
@@ -259,21 +406,21 @@ void (empty response body)
 ### HTTP request headers
 
 - **Content-Type**: `application/json`
-- **Accept**: Not defined
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
 [[Back to README]](../../README.md)
 
-## `contactsExportByIdStatusGet()`
+## `contactsExportAllPost()`
 
 ```php
-contactsExportByIdStatusGet($id): \ElasticEmail\Model\ExportStatus
+contactsExportAllPost($file_format, $compression_format, $file_name, $x_elastic_email_impersonate_as): \ElasticEmail\Model\ContactExportApi5Envelope
 ```
 
-Check Export Status
+Export All Contacts
 
-Check the current status of the export. Required Access Level: Export
+Starts an export of every contact on the account to a file. Poll the export's status until it is Ready, then download the file. Required Access Level: Export
 
 ### Example
 
@@ -283,9 +430,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\ContactsApi(
@@ -294,10 +441,79 @@ $apiInstance = new ElasticEmail\Api\ContactsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$id = E33EBA7A-C20D-4D3D-8F2F-5EEF42F58E6F; // string | ID of the exported file
+$file_format = new \ElasticEmail\Model\\ElasticEmailModelContactExportFileFormat(); // \ElasticEmailModelContactExportFileFormat | The file's format.
+$compression_format = new \ElasticEmail\Model\\ElasticEmailModelContactExportCompressionFormat(); // \ElasticEmailModelContactExportCompressionFormat | The file's compression.
+$file_name = 'file_name_example'; // string | The file's name; the format's extension is added when missing. contacts.csv, for example, when left out.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->contactsExportByIdStatusGet($id);
+    $result = $apiInstance->contactsExportAllPost($file_format, $compression_format, $file_name, $x_elastic_email_impersonate_as);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling ContactsApi->contactsExportAllPost: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **file_format** | [**\ElasticEmailModelContactExportFileFormat**](../Model/.md)| The file&#39;s format. | [optional] [default to &#39;Csv&#39;] |
+| **compression_format** | [**\ElasticEmailModelContactExportCompressionFormat**](../Model/.md)| The file&#39;s compression. | [optional] [default to &#39;None&#39;] |
+| **file_name** | **string**| The file&#39;s name; the format&#39;s extension is added when missing. contacts.csv, for example, when left out. | [optional] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
+
+### Return type
+
+[**\ElasticEmail\Model\ContactExportApi5Envelope**](../Model/ContactExportApi5Envelope.md)
+
+### Authorization
+
+[apikey](../../README.md#apikey)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`, `application/problem+json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `contactsExportByIdStatusGet()`
+
+```php
+contactsExportByIdStatusGet($id, $x_elastic_email_impersonate_as): \ElasticEmail\Model\ContactExportStatusApi5Envelope
+```
+
+Get Contact Export Status
+
+Returns where a contact export is. Its file can be downloaded once it is Ready. Required Access Level: Export
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure API key authorization: apikey
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
+// Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
+
+
+$apiInstance = new ElasticEmail\Api\ContactsApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$id = 'id_example'; // string | The export's id, as the export operation returned it.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
+
+try {
+    $result = $apiInstance->contactsExportByIdStatusGet($id, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling ContactsApi->contactsExportByIdStatusGet: ', $e->getMessage(), PHP_EOL;
@@ -308,11 +524,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **id** | **string**| ID of the exported file | |
+| **id** | **string**| The export&#39;s id, as the export operation returned it. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\ExportStatus**](../Model/ExportStatus.md)
+[**\ElasticEmail\Model\ContactExportStatusApi5Envelope**](../Model/ContactExportStatusApi5Envelope.md)
 
 ### Authorization
 
@@ -321,21 +538,21 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
 [[Back to README]](../../README.md)
 
-## `contactsExportPost()`
+## `contactsExportByRulePost()`
 
 ```php
-contactsExportPost($file_format, $rule, $emails, $compression_format, $file_name): \ElasticEmail\Model\ExportLink
+contactsExportByRulePost($contact_selection_by_rule, $file_format, $compression_format, $file_name, $x_elastic_email_impersonate_as): \ElasticEmail\Model\ContactExportApi5Envelope
 ```
 
-Export Contacts
+Export Contacts by Rule
 
-Request an Export of specified Contacts. Required Access Level: Export
+Starts an export of the contacts that match a rule to a file. The rule needs at least one complete condition; to export every contact, use the operation for all contacts. Poll the export's status until it is Ready, then download the file. Required Access Level: Export
 
 ### Example
 
@@ -345,9 +562,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\ContactsApi(
@@ -356,14 +573,84 @@ $apiInstance = new ElasticEmail\Api\ContactsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$file_format = new \ElasticEmail\Model\\ElasticEmail\Model\ExportFileFormats(); // \ElasticEmail\Model\ExportFileFormats | Format of the exported file
-$rule = Status%20=%20Engaged; // string | Query used for filtering.
-$emails = ["mail@contact.com,mail1@contact.com,mail2@contact.com"]; // string[] | Comma delimited list of contact emails
-$compression_format = new \ElasticEmail\Model\\ElasticEmail\Model\CompressionFormat(); // \ElasticEmail\Model\CompressionFormat | FileResponse compression format. None or Zip.
-$file_name = filename.txt; // string | Name of your file including extension.
+$contact_selection_by_rule = new \ElasticEmail\Model\ContactSelectionByRule(); // \ElasticEmail\Model\ContactSelectionByRule | The rule that selects the contacts to export.
+$file_format = new \ElasticEmail\Model\\ElasticEmailModelContactExportFileFormat(); // \ElasticEmailModelContactExportFileFormat | The file's format.
+$compression_format = new \ElasticEmail\Model\\ElasticEmailModelContactExportCompressionFormat(); // \ElasticEmailModelContactExportCompressionFormat | The file's compression.
+$file_name = 'file_name_example'; // string | The file's name; the format's extension is added when missing. contacts.csv, for example, when left out.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->contactsExportPost($file_format, $rule, $emails, $compression_format, $file_name);
+    $result = $apiInstance->contactsExportByRulePost($contact_selection_by_rule, $file_format, $compression_format, $file_name, $x_elastic_email_impersonate_as);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling ContactsApi->contactsExportByRulePost: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **contact_selection_by_rule** | [**\ElasticEmail\Model\ContactSelectionByRule**](../Model/ContactSelectionByRule.md)| The rule that selects the contacts to export. | |
+| **file_format** | [**\ElasticEmailModelContactExportFileFormat**](../Model/.md)| The file&#39;s format. | [optional] [default to &#39;Csv&#39;] |
+| **compression_format** | [**\ElasticEmailModelContactExportCompressionFormat**](../Model/.md)| The file&#39;s compression. | [optional] [default to &#39;None&#39;] |
+| **file_name** | **string**| The file&#39;s name; the format&#39;s extension is added when missing. contacts.csv, for example, when left out. | [optional] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
+
+### Return type
+
+[**\ElasticEmail\Model\ContactExportApi5Envelope**](../Model/ContactExportApi5Envelope.md)
+
+### Authorization
+
+[apikey](../../README.md#apikey)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `contactsExportPost()`
+
+```php
+contactsExportPost($contact_selection_by_emails, $file_format, $compression_format, $file_name, $x_elastic_email_impersonate_as): \ElasticEmail\Model\ContactExportApi5Envelope
+```
+
+Export Contacts
+
+Starts an export of contacts given by address, up to 1,000, to a file. Poll the export's status until it is Ready, then download the file. Required Access Level: Export
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure API key authorization: apikey
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
+// Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
+
+
+$apiInstance = new ElasticEmail\Api\ContactsApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$contact_selection_by_emails = new \ElasticEmail\Model\ContactSelectionByEmails(); // \ElasticEmail\Model\ContactSelectionByEmails | Addresses of the contacts to export.
+$file_format = new \ElasticEmail\Model\\ElasticEmailModelContactExportFileFormat(); // \ElasticEmailModelContactExportFileFormat | The file's format.
+$compression_format = new \ElasticEmail\Model\\ElasticEmailModelContactExportCompressionFormat(); // \ElasticEmailModelContactExportCompressionFormat | The file's compression.
+$file_name = 'file_name_example'; // string | The file's name; the format's extension is added when missing. contacts.csv, for example, when left out.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
+
+try {
+    $result = $apiInstance->contactsExportPost($contact_selection_by_emails, $file_format, $compression_format, $file_name, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling ContactsApi->contactsExportPost: ', $e->getMessage(), PHP_EOL;
@@ -374,15 +661,15 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **file_format** | [**\ElasticEmail\Model\ExportFileFormats**](../Model/.md)| Format of the exported file | [optional] |
-| **rule** | **string**| Query used for filtering. | [optional] |
-| **emails** | [**string[]**](../Model/string.md)| Comma delimited list of contact emails | [optional] |
-| **compression_format** | [**\ElasticEmail\Model\CompressionFormat**](../Model/.md)| FileResponse compression format. None or Zip. | [optional] |
-| **file_name** | **string**| Name of your file including extension. | [optional] |
+| **contact_selection_by_emails** | [**\ElasticEmail\Model\ContactSelectionByEmails**](../Model/ContactSelectionByEmails.md)| Addresses of the contacts to export. | |
+| **file_format** | [**\ElasticEmailModelContactExportFileFormat**](../Model/.md)| The file&#39;s format. | [optional] [default to &#39;Csv&#39;] |
+| **compression_format** | [**\ElasticEmailModelContactExportCompressionFormat**](../Model/.md)| The file&#39;s compression. | [optional] [default to &#39;None&#39;] |
+| **file_name** | **string**| The file&#39;s name; the format&#39;s extension is added when missing. contacts.csv, for example, when left out. | [optional] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\ExportLink**](../Model/ExportLink.md)
+[**\ElasticEmail\Model\ContactExportApi5Envelope**](../Model/ContactExportApi5Envelope.md)
 
 ### Authorization
 
@@ -390,8 +677,8 @@ try {
 
 ### HTTP request headers
 
-- **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -400,12 +687,12 @@ try {
 ## `contactsGet()`
 
 ```php
-contactsGet($limit, $offset): \ElasticEmail\Model\Contact[]
+contactsGet($limit, $offset, $x_elastic_email_impersonate_as): \ElasticEmail\Model\ContactDetailsListApi5Envelope
 ```
 
-Load Contacts
+List Contacts
 
-Returns a list of contacts. Required Access Level: ViewContacts
+Returns the account's contacts, newest first. Each contact says why its status stops marketing or transactional email, if it does. Pages reach 100,000 contacts deep (offset + limit); export the contacts to read further. Required Access Level: ViewContacts
 
 ### Example
 
@@ -415,9 +702,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\ContactsApi(
@@ -426,11 +713,12 @@ $apiInstance = new ElasticEmail\Api\ContactsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$limit = 100; // int | Maximum number of returned items.
-$offset = 20; // int | How many items should be returned ahead.
+$limit = 50; // int | How many contacts to return.
+$offset = 0; // int | How many contacts to skip. offset + limit can be at most 100,000.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->contactsGet($limit, $offset);
+    $result = $apiInstance->contactsGet($limit, $offset, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling ContactsApi->contactsGet: ', $e->getMessage(), PHP_EOL;
@@ -441,12 +729,13 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **limit** | **int**| Maximum number of returned items. | [optional] |
-| **offset** | **int**| How many items should be returned ahead. | [optional] |
+| **limit** | **int**| How many contacts to return. | [optional] [default to 50] |
+| **offset** | **int**| How many contacts to skip. offset + limit can be at most 100,000. | [optional] [default to 0] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\Contact[]**](../Model/Contact.md)
+[**\ElasticEmail\Model\ContactDetailsListApi5Envelope**](../Model/ContactDetailsListApi5Envelope.md)
 
 ### Authorization
 
@@ -455,21 +744,21 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
 [[Back to README]](../../README.md)
 
-## `contactsImportPost()`
+## `contactsImportFromUrlPost()`
 
 ```php
-contactsImportPost($list_name, $encoding_name, $file_url, $file)
+contactsImportFromUrlPost($contact_import_from_url, $x_elastic_email_impersonate_as): \ElasticEmail\Model\ContactImportApi5Envelope
 ```
 
-Upload Contacts
+Import Contacts from URL
 
-Upload contacts from a file. Required Access Level: ModifyContacts
+Imports contacts from a CSV file, or from a ZIP archive holding one, that the service downloads from a public http or https URL, in the background. The file needs an Email column; its other columns that match contact fields are saved too. Required Access Level: ModifyContacts
 
 ### Example
 
@@ -479,9 +768,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\ContactsApi(
@@ -490,13 +779,79 @@ $apiInstance = new ElasticEmail\Api\ContactsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$list_name = 'list_name_example'; // string | Name of an existing list to add these contacts to
-$encoding_name = 'encoding_name_example'; // string | In what encoding the file is uploaded
-$file_url = 'file_url_example'; // string | Optional http or https URL of a CSV file to import. It must lead to a public internet address, not a private, loopback or other internal one.
-$file = '/path/to/file.txt'; // \SplFileObject
+$contact_import_from_url = new \ElasticEmail\Model\ContactImportFromUrl(); // \ElasticEmail\Model\ContactImportFromUrl | Where to download the file from, and the list to add its contacts to.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $apiInstance->contactsImportPost($list_name, $encoding_name, $file_url, $file);
+    $result = $apiInstance->contactsImportFromUrlPost($contact_import_from_url, $x_elastic_email_impersonate_as);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling ContactsApi->contactsImportFromUrlPost: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **contact_import_from_url** | [**\ElasticEmail\Model\ContactImportFromUrl**](../Model/ContactImportFromUrl.md)| Where to download the file from, and the list to add its contacts to. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
+
+### Return type
+
+[**\ElasticEmail\Model\ContactImportApi5Envelope**](../Model/ContactImportApi5Envelope.md)
+
+### Authorization
+
+[apikey](../../README.md#apikey)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `contactsImportPost()`
+
+```php
+contactsImportPost($body, $content_disposition, $list_name, $encoding_name, $x_elastic_email_impersonate_as): \ElasticEmail\Model\ContactImportApi5Envelope
+```
+
+Import Contacts
+
+Imports contacts from a CSV file, or from a ZIP archive holding one, sent as the raw request body with its name in Content-Disposition, such as attachment; filename=\"contacts.csv\". The file needs an Email column; its other columns that match contact fields are saved too. The contacts are saved before the response. Send the file's raw bytes as the whole body, not JSON or multipart, with the file's own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation's other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. Required Access Level: ModifyContacts
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure API key authorization: apikey
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
+// Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
+
+
+$apiInstance = new ElasticEmail\Api\ContactsApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$body = '/path/to/file.txt'; // \SplFileObject | Send the file's raw bytes as the whole body, not JSON or multipart, with the file's own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation's other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. The file to import, sent as the whole body.
+$content_disposition = 'content_disposition_example'; // string | The file's name, as attachment; filename=\"name.ext\" (or filename*= for a non-ASCII name).
+$list_name = 'list_name_example'; // string | The exact name of an existing list to add the contacts to. Leave out to add them to no list.
+$encoding_name = 'encoding_name_example'; // string | The file's text encoding, such as utf-8 or iso-8859-1; utf-8 when left out.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
+
+try {
+    $result = $apiInstance->contactsImportPost($body, $content_disposition, $list_name, $encoding_name, $x_elastic_email_impersonate_as);
+    print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling ContactsApi->contactsImportPost: ', $e->getMessage(), PHP_EOL;
 }
@@ -506,14 +861,15 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **list_name** | **string**| Name of an existing list to add these contacts to | [optional] |
-| **encoding_name** | **string**| In what encoding the file is uploaded | [optional] |
-| **file_url** | **string**| Optional http or https URL of a CSV file to import. It must lead to a public internet address, not a private, loopback or other internal one. | [optional] |
-| **file** | **\SplFileObject****\SplFileObject**|  | [optional] |
+| **body** | **\SplFileObject****\SplFileObject**| Send the file&#39;s raw bytes as the whole body, not JSON or multipart, with the file&#39;s own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation&#39;s other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. The file to import, sent as the whole body. | |
+| **content_disposition** | **string**| The file&#39;s name, as attachment; filename&#x3D;\&quot;name.ext\&quot; (or filename*&#x3D; for a non-ASCII name). | [optional] |
+| **list_name** | **string**| The exact name of an existing list to add the contacts to. Leave out to add them to no list. | [optional] |
+| **encoding_name** | **string**| The file&#39;s text encoding, such as utf-8 or iso-8859-1; utf-8 when left out. | [optional] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-void (empty response body)
+[**\ElasticEmail\Model\ContactImportApi5Envelope**](../Model/ContactImportApi5Envelope.md)
 
 ### Authorization
 
@@ -521,8 +877,8 @@ void (empty response body)
 
 ### HTTP request headers
 
-- **Content-Type**: `multipart/form-data`
-- **Accept**: Not defined
+- **Content-Type**: `application/octet-stream`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -531,12 +887,12 @@ void (empty response body)
 ## `contactsPost()`
 
 ```php
-contactsPost($contact_payload, $listnames): \ElasticEmail\Model\Contact[]
+contactsPost($contacts_to_add, $x_elastic_email_impersonate_as): \ElasticEmail\Model\ContactAdditionsApi5Envelope
 ```
 
-Add Contact
+Add Contacts
 
-Add new Contacts to your Lists. Up to 1000 can be added (for more please refer to the import request). Required Access Level: ModifyContacts
+Adds up to 1,000 contacts, or updates the account's contacts that already have these addresses, and returns once they are saved. The response gives each contact as stored, and says whether it was created, updated, or kept the status it had: an existing contact's status changes only from Active, Engaged or Transactional to a status that stops some email, and a deleted contact comes back under the same rule. As in v4, an existing contact is replaced with the values given: its names, custom fields and consent that the request leaves out are cleared. To change only some fields of a contact, update it instead. Engaged, Bounced and NotConfirmed are refused for every contact, and so is an address the contact database would take for a stored contact's address with other accents. Custom fields the account does not have are ignored, and a note names them. A custom-field value its field cannot hold (one of the wrong type, or one too long) is refused when one contact is sent; when more are sent it is stored blank, or cut to the field's length, as in v4, and the response gives the contact as stored. Contacts that join a list start its on-add campaigns and automations. On an account that sells paid newsletters, an existing contact left with the status Transactional, Inactive, Unsubscribed or Abuse, given or kept, has its paid subscriptions cancelled. Required Access Level: ModifyContacts
 
 ### Example
 
@@ -546,9 +902,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\ContactsApi(
@@ -557,11 +913,11 @@ $apiInstance = new ElasticEmail\Api\ContactsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$contact_payload = array(new \ElasticEmail\Model\ContactPayload()); // \ElasticEmail\Model\ContactPayload[]
-$listnames = array('listnames_example'); // string[] | Names of lists to which the uploaded contacts should be added to
+$contacts_to_add = new \ElasticEmail\Model\ContactsToAdd(); // \ElasticEmail\Model\ContactsToAdd | The contacts to add, and the lists to add them to.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->contactsPost($contact_payload, $listnames);
+    $result = $apiInstance->contactsPost($contacts_to_add, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling ContactsApi->contactsPost: ', $e->getMessage(), PHP_EOL;
@@ -572,12 +928,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **contact_payload** | [**\ElasticEmail\Model\ContactPayload[]**](../Model/ContactPayload.md)|  | |
-| **listnames** | [**string[]**](../Model/string.md)| Names of lists to which the uploaded contacts should be added to | [optional] |
+| **contacts_to_add** | [**\ElasticEmail\Model\ContactsToAdd**](../Model/ContactsToAdd.md)| The contacts to add, and the lists to add them to. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\Contact[]**](../Model/Contact.md)
+[**\ElasticEmail\Model\ContactAdditionsApi5Envelope**](../Model/ContactAdditionsApi5Envelope.md)
 
 ### Authorization
 
@@ -586,7 +942,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: `application/json`
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)

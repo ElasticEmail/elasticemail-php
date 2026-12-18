@@ -1,7 +1,7 @@
 <?php
 /*
 * API Docs
-* https://elasticemail.com/developers/api-documentation/rest-api#operation/emailsPost
+* https://docs.elasticemail.com/docs/api-reference/v5/emails/send-bulk-email
 *
 * Snippets
 * https://github.com/ElasticEmail/elasticemail-php
@@ -14,9 +14,9 @@ if (!$apiKey) {
     throw new RuntimeException('Set the ELASTICEMAIL_API_KEY environment variable');
 }
 
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', $apiKey);
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', $apiKey);
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 $apiInstance = new ElasticEmail\Api\EmailsApi(
     // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
@@ -25,17 +25,17 @@ $apiInstance = new ElasticEmail\Api\EmailsApi(
     $config
 );
 
-$email_message_data = new \ElasticEmail\Model\EmailMessageData([
-    "recipients" => [new \ElasticEmail\Model\EmailRecipient([
+$email_message_data = new \ElasticEmail\Model\BulkEmail([
+    "recipients" => [new \ElasticEmail\Model\BulkEmailRecipient([
         "email" => "email@domain.com"
     ])],
     "content" => new \ElasticEmail\Model\EmailContent([
         "body" => [
-            new \ElasticEmail\Model\BodyPart([
-                "content_type" => "HTML",
+            new \ElasticEmail\Model\EmailBodyPart([
+                "content_type" => "Html",
                 "content" => "<strong>My test email content</strong>"
             ]),
-            new \ElasticEmail\Model\BodyPart([
+            new \ElasticEmail\Model\EmailBodyPart([
                 "content_type" => "PlainText",
                 "content" => "My test email content"
             ])
@@ -44,7 +44,7 @@ $email_message_data = new \ElasticEmail\Model\EmailMessageData([
         "subject" => "My Subject",
         "reply_to" => "mail@contact.com",
     ]),
-    "options" => new \ElasticEmail\Model\Options([
+    "options" => new \ElasticEmail\Model\EmailOptions([
         "channel_name" => "My Channel"
     ])
 ]); // \ElasticEmail\Model\EmailMessageData | Email data
@@ -57,7 +57,7 @@ $idempotencyKey = vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($bytes), 4)
 
 try {
     $response = $apiInstance->emailsPost($email_message_data, $idempotencyKey);
-    echo 'TransactionID: ', $response->getTransactionId(), '  Idempotency-Key: ', $idempotencyKey, PHP_EOL;
-} catch (Exception $e) {
-    echo 'Exception when calling EmailsApi->emailsPost: ', $e->getMessage(), PHP_EOL;
+    echo 'TransactionID: ', $response->getData()->getTransactionId(), '  Idempotency-Key: ', $idempotencyKey, PHP_EOL;
+} catch (ElasticEmail\ApiException $e) {
+    echo 'Exception when calling EmailsApi->emailsPost: ', $e->getCode(), ' ', $e->getResponseObject()?->getCode() ?? $e->getMessage(), PHP_EOL;
 }

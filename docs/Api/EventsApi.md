@@ -1,29 +1,30 @@
 # ElasticEmail\EventsApi
 
-Methods to check logs of your campaigns
+Delivery and engagement history for one sent message.
 
-All URIs are relative to https://api.elasticemail.com/v4, except if the operation defines another base path.
+All URIs are relative to https://api.elasticemail.com/v5, except if the operation defines another base path.
 
 | Method | HTTP request | Description |
 | ------------- | ------------- | ------------- |
-| [**eventsByTransactionidGet()**](EventsApi.md#eventsByTransactionidGet) | **GET** /events/{transactionid} | Load Email Events |
+| [**eventsByTransactionidGet()**](EventsApi.md#eventsByTransactionidGet) | **GET** /events/{transactionId} | List Transaction Events |
 | [**eventsChannelsByNameExportPost()**](EventsApi.md#eventsChannelsByNameExportPost) | **POST** /events/channels/{name}/export | Export Channel Events |
-| [**eventsChannelsByNameGet()**](EventsApi.md#eventsChannelsByNameGet) | **GET** /events/channels/{name} | Load Channel Events |
-| [**eventsChannelsExportByIdStatusGet()**](EventsApi.md#eventsChannelsExportByIdStatusGet) | **GET** /events/channels/export/{id}/status | Check Channel Export Status |
-| [**eventsExportByIdStatusGet()**](EventsApi.md#eventsExportByIdStatusGet) | **GET** /events/export/{id}/status | Check Export Status |
+| [**eventsChannelsByNameGet()**](EventsApi.md#eventsChannelsByNameGet) | **GET** /events/channels/{name} | List Channel Events |
+| [**eventsChannelsExportByIdStatusGet()**](EventsApi.md#eventsChannelsExportByIdStatusGet) | **GET** /events/channels/export/{id}/status | Get Channel Event Export Status |
+| [**eventsExportByIdStatusGet()**](EventsApi.md#eventsExportByIdStatusGet) | **GET** /events/export/{id}/status | Get Event Export Status |
 | [**eventsExportPost()**](EventsApi.md#eventsExportPost) | **POST** /events/export | Export Events |
-| [**eventsGet()**](EventsApi.md#eventsGet) | **GET** /events | Load Events |
+| [**eventsGet()**](EventsApi.md#eventsGet) | **GET** /events | List Events |
+| [**eventsMessagesByMsgidGet()**](EventsApi.md#eventsMessagesByMsgidGet) | **GET** /events/messages/{msgid} | Load Message Event History |
 
 
 ## `eventsByTransactionidGet()`
 
 ```php
-eventsByTransactionidGet($transactionid, $from, $to, $order_by, $limit, $offset): \ElasticEmail\Model\RecipientEvent[]
+eventsByTransactionidGet($transaction_id, $from, $to, $order_by, $limit, $offset, $x_elastic_email_impersonate_as): \ElasticEmail\Model\EventDetailsListApi5Envelope
 ```
 
-Load Email Events
+List Transaction Events
 
-Returns a log of delivery events for the specific transaction ID. Required Access Level: ViewReports
+Returns a page of delivery and engagement events for one transaction. Follow the page.next operation when page.has_more is true. Required Access Level: ViewReports
 
 ### Example
 
@@ -33,9 +34,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\EventsApi(
@@ -44,15 +45,16 @@ $apiInstance = new ElasticEmail\Api\EventsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$transactionid = TransactionID; // string | ID number of transaction
-$from = new \DateTime('2013-10-20T19:20:30+01:00'); // \DateTime | Starting date for search in YYYY-MM-DDThh:mm:ss format.
-$to = new \DateTime('2013-10-20T19:20:30+01:00'); // \DateTime | Ending date for search in YYYY-MM-DDThh:mm:ss format.
-$order_by = new \ElasticEmail\Model\\ElasticEmail\Model\EventsOrderBy(); // \ElasticEmail\Model\EventsOrderBy
-$limit = 100; // int | Maximum number of returned items.
-$offset = 20; // int | How many items should be returned ahead.
+$transaction_id = 'transaction_id_example'; // string | Transaction identifier returned when the email was sent.
+$from = new \DateTime('2013-10-20T19:20:30+01:00'); // \DateTime | Inclusive RFC 3339 UTC timestamp ending in Z at which to start the range.
+$to = new \DateTime('2013-10-20T19:20:30+01:00'); // \DateTime | Inclusive RFC 3339 UTC timestamp ending in Z at which to end the range.
+$order_by = new \ElasticEmail\Model\\ElasticEmailModelEventOrderBy(); // \ElasticEmailModelEventOrderBy | Ordering for event timestamps.
+$limit = 50; // int | How many events to return.
+$offset = 0; // int | How many matching events to skip.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->eventsByTransactionidGet($transactionid, $from, $to, $order_by, $limit, $offset);
+    $result = $apiInstance->eventsByTransactionidGet($transaction_id, $from, $to, $order_by, $limit, $offset, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling EventsApi->eventsByTransactionidGet: ', $e->getMessage(), PHP_EOL;
@@ -63,16 +65,17 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **transactionid** | **string**| ID number of transaction | |
-| **from** | **\DateTime**| Starting date for search in YYYY-MM-DDThh:mm:ss format. | [optional] |
-| **to** | **\DateTime**| Ending date for search in YYYY-MM-DDThh:mm:ss format. | [optional] |
-| **order_by** | [**\ElasticEmail\Model\EventsOrderBy**](../Model/.md)|  | [optional] |
-| **limit** | **int**| Maximum number of returned items. | [optional] |
-| **offset** | **int**| How many items should be returned ahead. | [optional] |
+| **transaction_id** | **string**| Transaction identifier returned when the email was sent. | |
+| **from** | **\DateTime**| Inclusive RFC 3339 UTC timestamp ending in Z at which to start the range. | [optional] |
+| **to** | **\DateTime**| Inclusive RFC 3339 UTC timestamp ending in Z at which to end the range. | [optional] |
+| **order_by** | [**\ElasticEmailModelEventOrderBy**](../Model/.md)| Ordering for event timestamps. | [optional] [default to &#39;DateDescending&#39;] |
+| **limit** | **int**| How many events to return. | [optional] [default to 50] |
+| **offset** | **int**| How many matching events to skip. | [optional] [default to 0] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\RecipientEvent[]**](../Model/RecipientEvent.md)
+[**\ElasticEmail\Model\EventDetailsListApi5Envelope**](../Model/EventDetailsListApi5Envelope.md)
 
 ### Authorization
 
@@ -81,7 +84,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -90,12 +93,12 @@ try {
 ## `eventsChannelsByNameExportPost()`
 
 ```php
-eventsChannelsByNameExportPost($name, $event_types, $from, $to, $file_format, $compression_format, $file_name): \ElasticEmail\Model\ExportLink
+eventsChannelsByNameExportPost($name, $event_types, $from, $to, $file_format, $compression_format, $file_name, $x_elastic_email_impersonate_as): \ElasticEmail\Model\EventExportApi5Envelope
 ```
 
 Export Channel Events
 
-Export delivery events log information to the specified file format. Required Access Level: Export
+Starts an asynchronous export of delivery and engagement events for one channel. Poll the returned status operation until the export is Ready. Required Access Level: Export
 
 ### Example
 
@@ -105,9 +108,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\EventsApi(
@@ -116,16 +119,17 @@ $apiInstance = new ElasticEmail\Api\EventsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$name = Channel01; // string | Name of selected channel.
-$event_types = array(new \ElasticEmail\Model\\ElasticEmail\Model\EventType()); // \ElasticEmail\Model\EventType[] | Types of Events to return
-$from = new \DateTime('2013-10-20T19:20:30+01:00'); // \DateTime | Starting date for search in YYYY-MM-DDThh:mm:ss format.
-$to = new \DateTime('2013-10-20T19:20:30+01:00'); // \DateTime | Ending date for search in YYYY-MM-DDThh:mm:ss format.
-$file_format = new \ElasticEmail\Model\\ElasticEmail\Model\ExportFileFormats(); // \ElasticEmail\Model\ExportFileFormats | Format of the exported file
-$compression_format = new \ElasticEmail\Model\\ElasticEmail\Model\CompressionFormat(); // \ElasticEmail\Model\CompressionFormat | FileResponse compression format. None or Zip.
-$file_name = filename.txt; // string | Name of your file including extension.
+$name = 'name_example'; // string | Name of the channel whose events are exported.
+$event_types = array(new \ElasticEmail\Model\\ElasticEmail\Model\EventType()); // \ElasticEmail\Model\EventType[] | Event types to include. Omit to include every public event type.
+$from = new \DateTime('2013-10-20T19:20:30+01:00'); // \DateTime | Inclusive RFC 3339 UTC timestamp ending in Z at which to start the range.
+$to = new \DateTime('2013-10-20T19:20:30+01:00'); // \DateTime | Inclusive RFC 3339 UTC timestamp ending in Z at which to end the range.
+$file_format = new \ElasticEmail\Model\\ElasticEmailModelEventExportFileFormat(); // \ElasticEmailModelEventExportFileFormat | Format of the generated export file.
+$compression_format = new \ElasticEmail\Model\\ElasticEmailModelEventExportCompressionFormat(); // \ElasticEmailModelEventExportCompressionFormat | Compression applied to the generated export file.
+$file_name = 'file_name_example'; // string | Optional name for the generated export file.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->eventsChannelsByNameExportPost($name, $event_types, $from, $to, $file_format, $compression_format, $file_name);
+    $result = $apiInstance->eventsChannelsByNameExportPost($name, $event_types, $from, $to, $file_format, $compression_format, $file_name, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling EventsApi->eventsChannelsByNameExportPost: ', $e->getMessage(), PHP_EOL;
@@ -136,17 +140,18 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **name** | **string**| Name of selected channel. | |
-| **event_types** | [**\ElasticEmail\Model\EventType[]**](../Model/\ElasticEmail\Model\EventType.md)| Types of Events to return | [optional] |
-| **from** | **\DateTime**| Starting date for search in YYYY-MM-DDThh:mm:ss format. | [optional] |
-| **to** | **\DateTime**| Ending date for search in YYYY-MM-DDThh:mm:ss format. | [optional] |
-| **file_format** | [**\ElasticEmail\Model\ExportFileFormats**](../Model/.md)| Format of the exported file | [optional] |
-| **compression_format** | [**\ElasticEmail\Model\CompressionFormat**](../Model/.md)| FileResponse compression format. None or Zip. | [optional] |
-| **file_name** | **string**| Name of your file including extension. | [optional] |
+| **name** | **string**| Name of the channel whose events are exported. | |
+| **event_types** | [**\ElasticEmail\Model\EventType[]**](../Model/\ElasticEmail\Model\EventType.md)| Event types to include. Omit to include every public event type. | [optional] |
+| **from** | **\DateTime**| Inclusive RFC 3339 UTC timestamp ending in Z at which to start the range. | [optional] |
+| **to** | **\DateTime**| Inclusive RFC 3339 UTC timestamp ending in Z at which to end the range. | [optional] |
+| **file_format** | [**\ElasticEmailModelEventExportFileFormat**](../Model/.md)| Format of the generated export file. | [optional] [default to &#39;Csv&#39;] |
+| **compression_format** | [**\ElasticEmailModelEventExportCompressionFormat**](../Model/.md)| Compression applied to the generated export file. | [optional] [default to &#39;None&#39;] |
+| **file_name** | **string**| Optional name for the generated export file. | [optional] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\ExportLink**](../Model/ExportLink.md)
+[**\ElasticEmail\Model\EventExportApi5Envelope**](../Model/EventExportApi5Envelope.md)
 
 ### Authorization
 
@@ -155,7 +160,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -164,12 +169,12 @@ try {
 ## `eventsChannelsByNameGet()`
 
 ```php
-eventsChannelsByNameGet($name, $event_types, $from, $to, $order_by, $limit, $offset): \ElasticEmail\Model\RecipientEvent[]
+eventsChannelsByNameGet($name, $event_types, $from, $to, $order_by, $limit, $offset, $x_elastic_email_impersonate_as): \ElasticEmail\Model\EventDetailsListApi5Envelope
 ```
 
-Load Channel Events
+List Channel Events
 
-Returns a log of delivery events filtered by specified parameters. Required Access Level: ViewReports
+Returns a page of delivery and engagement events for one channel. Follow the page.next operation when page.has_more is true. Required Access Level: ViewReports
 
 ### Example
 
@@ -179,9 +184,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\EventsApi(
@@ -190,16 +195,17 @@ $apiInstance = new ElasticEmail\Api\EventsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$name = Channel01; // string | Name of selected channel.
-$event_types = array(new \ElasticEmail\Model\\ElasticEmail\Model\EventType()); // \ElasticEmail\Model\EventType[] | Types of Events to return
-$from = new \DateTime('2013-10-20T19:20:30+01:00'); // \DateTime | Starting date for search in YYYY-MM-DDThh:mm:ss format.
-$to = new \DateTime('2013-10-20T19:20:30+01:00'); // \DateTime | Ending date for search in YYYY-MM-DDThh:mm:ss format.
-$order_by = new \ElasticEmail\Model\\ElasticEmail\Model\EventsOrderBy(); // \ElasticEmail\Model\EventsOrderBy
-$limit = 56; // int | How many items to load. Maximum for this request is 1000 items
-$offset = 20; // int | How many items should be returned ahead.
+$name = 'name_example'; // string | Name of the channel whose events are returned.
+$event_types = array(new \ElasticEmail\Model\\ElasticEmail\Model\EventType()); // \ElasticEmail\Model\EventType[] | Event types to include. Omit to include every public event type.
+$from = new \DateTime('2013-10-20T19:20:30+01:00'); // \DateTime | Inclusive RFC 3339 UTC timestamp ending in Z at which to start the range.
+$to = new \DateTime('2013-10-20T19:20:30+01:00'); // \DateTime | Inclusive RFC 3339 UTC timestamp ending in Z at which to end the range.
+$order_by = new \ElasticEmail\Model\\ElasticEmailModelEventOrderBy(); // \ElasticEmailModelEventOrderBy | Ordering for event timestamps.
+$limit = 50; // int | How many events to return.
+$offset = 0; // int | How many matching events to skip.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->eventsChannelsByNameGet($name, $event_types, $from, $to, $order_by, $limit, $offset);
+    $result = $apiInstance->eventsChannelsByNameGet($name, $event_types, $from, $to, $order_by, $limit, $offset, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling EventsApi->eventsChannelsByNameGet: ', $e->getMessage(), PHP_EOL;
@@ -210,17 +216,18 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **name** | **string**| Name of selected channel. | |
-| **event_types** | [**\ElasticEmail\Model\EventType[]**](../Model/\ElasticEmail\Model\EventType.md)| Types of Events to return | [optional] |
-| **from** | **\DateTime**| Starting date for search in YYYY-MM-DDThh:mm:ss format. | [optional] |
-| **to** | **\DateTime**| Ending date for search in YYYY-MM-DDThh:mm:ss format. | [optional] |
-| **order_by** | [**\ElasticEmail\Model\EventsOrderBy**](../Model/.md)|  | [optional] |
-| **limit** | **int**| How many items to load. Maximum for this request is 1000 items | [optional] |
-| **offset** | **int**| How many items should be returned ahead. | [optional] |
+| **name** | **string**| Name of the channel whose events are returned. | |
+| **event_types** | [**\ElasticEmail\Model\EventType[]**](../Model/\ElasticEmail\Model\EventType.md)| Event types to include. Omit to include every public event type. | [optional] |
+| **from** | **\DateTime**| Inclusive RFC 3339 UTC timestamp ending in Z at which to start the range. | [optional] |
+| **to** | **\DateTime**| Inclusive RFC 3339 UTC timestamp ending in Z at which to end the range. | [optional] |
+| **order_by** | [**\ElasticEmailModelEventOrderBy**](../Model/.md)| Ordering for event timestamps. | [optional] [default to &#39;DateDescending&#39;] |
+| **limit** | **int**| How many events to return. | [optional] [default to 50] |
+| **offset** | **int**| How many matching events to skip. | [optional] [default to 0] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\RecipientEvent[]**](../Model/RecipientEvent.md)
+[**\ElasticEmail\Model\EventDetailsListApi5Envelope**](../Model/EventDetailsListApi5Envelope.md)
 
 ### Authorization
 
@@ -229,7 +236,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -238,12 +245,12 @@ try {
 ## `eventsChannelsExportByIdStatusGet()`
 
 ```php
-eventsChannelsExportByIdStatusGet($id): \ElasticEmail\Model\ExportStatus
+eventsChannelsExportByIdStatusGet($id, $x_elastic_email_impersonate_as): \ElasticEmail\Model\EventExportStatusApi5Envelope
 ```
 
-Check Channel Export Status
+Get Channel Event Export Status
 
-Check the current status of the channel export. Required Access Level: Export
+Returns the current status of a channel event export. Required Access Level: Export
 
 ### Example
 
@@ -253,9 +260,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\EventsApi(
@@ -264,10 +271,11 @@ $apiInstance = new ElasticEmail\Api\EventsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$id = E33EBA7A-C20D-4D3D-8F2F-5EEF42F58E6F; // string | ID of the exported file
+$id = 'id_example'; // string | Export identifier returned when the export was started.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->eventsChannelsExportByIdStatusGet($id);
+    $result = $apiInstance->eventsChannelsExportByIdStatusGet($id, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling EventsApi->eventsChannelsExportByIdStatusGet: ', $e->getMessage(), PHP_EOL;
@@ -278,11 +286,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **id** | **string**| ID of the exported file | |
+| **id** | **string**| Export identifier returned when the export was started. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\ExportStatus**](../Model/ExportStatus.md)
+[**\ElasticEmail\Model\EventExportStatusApi5Envelope**](../Model/EventExportStatusApi5Envelope.md)
 
 ### Authorization
 
@@ -291,7 +300,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -300,12 +309,12 @@ try {
 ## `eventsExportByIdStatusGet()`
 
 ```php
-eventsExportByIdStatusGet($id): \ElasticEmail\Model\ExportStatus
+eventsExportByIdStatusGet($id, $x_elastic_email_impersonate_as): \ElasticEmail\Model\EventExportStatusApi5Envelope
 ```
 
-Check Export Status
+Get Event Export Status
 
-Check the current status of the export. Required Access Level: Export
+Returns the current status of an account event export. Required Access Level: Export
 
 ### Example
 
@@ -315,9 +324,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\EventsApi(
@@ -326,10 +335,11 @@ $apiInstance = new ElasticEmail\Api\EventsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$id = E33EBA7A-C20D-4D3D-8F2F-5EEF42F58E6F; // string | ID of the exported file
+$id = 'id_example'; // string | Export identifier returned when the export was started.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->eventsExportByIdStatusGet($id);
+    $result = $apiInstance->eventsExportByIdStatusGet($id, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling EventsApi->eventsExportByIdStatusGet: ', $e->getMessage(), PHP_EOL;
@@ -340,11 +350,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **id** | **string**| ID of the exported file | |
+| **id** | **string**| Export identifier returned when the export was started. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\ExportStatus**](../Model/ExportStatus.md)
+[**\ElasticEmail\Model\EventExportStatusApi5Envelope**](../Model/EventExportStatusApi5Envelope.md)
 
 ### Authorization
 
@@ -353,7 +364,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -362,12 +373,12 @@ try {
 ## `eventsExportPost()`
 
 ```php
-eventsExportPost($event_types, $from, $to, $file_format, $compression_format, $file_name): \ElasticEmail\Model\ExportLink
+eventsExportPost($event_types, $from, $to, $file_format, $compression_format, $file_name, $x_elastic_email_impersonate_as): \ElasticEmail\Model\EventExportApi5Envelope
 ```
 
 Export Events
 
-Export delivery events log information to the specified file format. Required Access Level: Export
+Starts an asynchronous export of account delivery and engagement events. Poll the returned status operation until the export is Ready. Required Access Level: Export
 
 ### Example
 
@@ -377,9 +388,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\EventsApi(
@@ -388,15 +399,16 @@ $apiInstance = new ElasticEmail\Api\EventsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$event_types = array(new \ElasticEmail\Model\\ElasticEmail\Model\EventType()); // \ElasticEmail\Model\EventType[] | Types of Events to return
-$from = new \DateTime('2013-10-20T19:20:30+01:00'); // \DateTime | Starting date for search in YYYY-MM-DDThh:mm:ss format.
-$to = new \DateTime('2013-10-20T19:20:30+01:00'); // \DateTime | Ending date for search in YYYY-MM-DDThh:mm:ss format.
-$file_format = new \ElasticEmail\Model\\ElasticEmail\Model\ExportFileFormats(); // \ElasticEmail\Model\ExportFileFormats | Format of the exported file
-$compression_format = new \ElasticEmail\Model\\ElasticEmail\Model\CompressionFormat(); // \ElasticEmail\Model\CompressionFormat | FileResponse compression format. None or Zip.
-$file_name = filename.txt; // string | Name of your file including extension.
+$event_types = array(new \ElasticEmail\Model\\ElasticEmail\Model\EventType()); // \ElasticEmail\Model\EventType[] | Event types to include. Omit to include every public event type.
+$from = new \DateTime('2013-10-20T19:20:30+01:00'); // \DateTime | Inclusive RFC 3339 UTC timestamp ending in Z at which to start the range.
+$to = new \DateTime('2013-10-20T19:20:30+01:00'); // \DateTime | Inclusive RFC 3339 UTC timestamp ending in Z at which to end the range.
+$file_format = new \ElasticEmail\Model\\ElasticEmailModelEventExportFileFormat(); // \ElasticEmailModelEventExportFileFormat | Format of the generated export file.
+$compression_format = new \ElasticEmail\Model\\ElasticEmailModelEventExportCompressionFormat(); // \ElasticEmailModelEventExportCompressionFormat | Compression applied to the generated export file.
+$file_name = 'file_name_example'; // string | Optional name for the generated export file.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->eventsExportPost($event_types, $from, $to, $file_format, $compression_format, $file_name);
+    $result = $apiInstance->eventsExportPost($event_types, $from, $to, $file_format, $compression_format, $file_name, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling EventsApi->eventsExportPost: ', $e->getMessage(), PHP_EOL;
@@ -407,16 +419,17 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **event_types** | [**\ElasticEmail\Model\EventType[]**](../Model/\ElasticEmail\Model\EventType.md)| Types of Events to return | [optional] |
-| **from** | **\DateTime**| Starting date for search in YYYY-MM-DDThh:mm:ss format. | [optional] |
-| **to** | **\DateTime**| Ending date for search in YYYY-MM-DDThh:mm:ss format. | [optional] |
-| **file_format** | [**\ElasticEmail\Model\ExportFileFormats**](../Model/.md)| Format of the exported file | [optional] |
-| **compression_format** | [**\ElasticEmail\Model\CompressionFormat**](../Model/.md)| FileResponse compression format. None or Zip. | [optional] |
-| **file_name** | **string**| Name of your file including extension. | [optional] |
+| **event_types** | [**\ElasticEmail\Model\EventType[]**](../Model/\ElasticEmail\Model\EventType.md)| Event types to include. Omit to include every public event type. | [optional] |
+| **from** | **\DateTime**| Inclusive RFC 3339 UTC timestamp ending in Z at which to start the range. | [optional] |
+| **to** | **\DateTime**| Inclusive RFC 3339 UTC timestamp ending in Z at which to end the range. | [optional] |
+| **file_format** | [**\ElasticEmailModelEventExportFileFormat**](../Model/.md)| Format of the generated export file. | [optional] [default to &#39;Csv&#39;] |
+| **compression_format** | [**\ElasticEmailModelEventExportCompressionFormat**](../Model/.md)| Compression applied to the generated export file. | [optional] [default to &#39;None&#39;] |
+| **file_name** | **string**| Optional name for the generated export file. | [optional] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\ExportLink**](../Model/ExportLink.md)
+[**\ElasticEmail\Model\EventExportApi5Envelope**](../Model/EventExportApi5Envelope.md)
 
 ### Authorization
 
@@ -425,7 +438,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -434,12 +447,12 @@ try {
 ## `eventsGet()`
 
 ```php
-eventsGet($event_types, $from, $to, $order_by, $limit, $offset): \ElasticEmail\Model\RecipientEvent[]
+eventsGet($event_types, $from, $to, $order_by, $limit, $offset, $x_elastic_email_impersonate_as): \ElasticEmail\Model\EventDetailsListApi5Envelope
 ```
 
-Load Events
+List Events
 
-Returns a log of delivery events filtered by specified parameters. Required Access Level: ViewReports
+Returns a page of delivery and engagement events for the account. Follow the page.next operation when page.has_more is true. Required Access Level: ViewReports
 
 ### Example
 
@@ -449,9 +462,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\EventsApi(
@@ -460,15 +473,16 @@ $apiInstance = new ElasticEmail\Api\EventsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$event_types = array(new \ElasticEmail\Model\\ElasticEmail\Model\EventType()); // \ElasticEmail\Model\EventType[] | Types of Events to return
-$from = new \DateTime('2013-10-20T19:20:30+01:00'); // \DateTime | Starting date for search in YYYY-MM-DDThh:mm:ss format.
-$to = new \DateTime('2013-10-20T19:20:30+01:00'); // \DateTime | Ending date for search in YYYY-MM-DDThh:mm:ss format.
-$order_by = new \ElasticEmail\Model\\ElasticEmail\Model\EventsOrderBy(); // \ElasticEmail\Model\EventsOrderBy
-$limit = 56; // int | How many items to load. Maximum for this request is 1000 items
-$offset = 20; // int | How many items should be returned ahead.
+$event_types = array(new \ElasticEmail\Model\\ElasticEmail\Model\EventType()); // \ElasticEmail\Model\EventType[] | Event types to include. Omit to include every public event type.
+$from = new \DateTime('2013-10-20T19:20:30+01:00'); // \DateTime | Inclusive RFC 3339 UTC timestamp ending in Z at which to start the range.
+$to = new \DateTime('2013-10-20T19:20:30+01:00'); // \DateTime | Inclusive RFC 3339 UTC timestamp ending in Z at which to end the range.
+$order_by = new \ElasticEmail\Model\\ElasticEmailModelEventOrderBy(); // \ElasticEmailModelEventOrderBy | Ordering for event timestamps.
+$limit = 50; // int | How many events to return.
+$offset = 0; // int | How many matching events to skip.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->eventsGet($event_types, $from, $to, $order_by, $limit, $offset);
+    $result = $apiInstance->eventsGet($event_types, $from, $to, $order_by, $limit, $offset, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling EventsApi->eventsGet: ', $e->getMessage(), PHP_EOL;
@@ -479,16 +493,17 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **event_types** | [**\ElasticEmail\Model\EventType[]**](../Model/\ElasticEmail\Model\EventType.md)| Types of Events to return | [optional] |
-| **from** | **\DateTime**| Starting date for search in YYYY-MM-DDThh:mm:ss format. | [optional] |
-| **to** | **\DateTime**| Ending date for search in YYYY-MM-DDThh:mm:ss format. | [optional] |
-| **order_by** | [**\ElasticEmail\Model\EventsOrderBy**](../Model/.md)|  | [optional] |
-| **limit** | **int**| How many items to load. Maximum for this request is 1000 items | [optional] |
-| **offset** | **int**| How many items should be returned ahead. | [optional] |
+| **event_types** | [**\ElasticEmail\Model\EventType[]**](../Model/\ElasticEmail\Model\EventType.md)| Event types to include. Omit to include every public event type. | [optional] |
+| **from** | **\DateTime**| Inclusive RFC 3339 UTC timestamp ending in Z at which to start the range. | [optional] |
+| **to** | **\DateTime**| Inclusive RFC 3339 UTC timestamp ending in Z at which to end the range. | [optional] |
+| **order_by** | [**\ElasticEmailModelEventOrderBy**](../Model/.md)| Ordering for event timestamps. | [optional] [default to &#39;DateDescending&#39;] |
+| **limit** | **int**| How many events to return. | [optional] [default to 50] |
+| **offset** | **int**| How many matching events to skip. | [optional] [default to 0] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\RecipientEvent[]**](../Model/RecipientEvent.md)
+[**\ElasticEmail\Model\EventDetailsListApi5Envelope**](../Model/EventDetailsListApi5Envelope.md)
 
 ### Authorization
 
@@ -497,7 +512,71 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `eventsMessagesByMsgidGet()`
+
+```php
+eventsMessagesByMsgidGet($msgid, $x_elastic_email_impersonate_as): \ElasticEmail\Model\MessageEventHistoryApi5Envelope
+```
+
+Load Message Event History
+
+Returns the complete retained event history for one message ID. When the retained partition exists but no event has arrived yet, the response is Pending and its poll tells the caller how to wait. A false EventHorizon.HistoryComplete means delivery is still pending or the message's log partition has expired; inspect EventHorizon.Detail to distinguish them. Required Access Level: ViewReports
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure API key authorization: apikey
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
+// Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
+
+
+$apiInstance = new ElasticEmail\Api\EventsApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$msgid = 'msgid_example'; // string | Message identifier returned when the email was sent.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
+
+try {
+    $result = $apiInstance->eventsMessagesByMsgidGet($msgid, $x_elastic_email_impersonate_as);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling EventsApi->eventsMessagesByMsgidGet: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **msgid** | **string**| Message identifier returned when the email was sent. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
+
+### Return type
+
+[**\ElasticEmail\Model\MessageEventHistoryApi5Envelope**](../Model/MessageEventHistoryApi5Envelope.md)
+
+### Authorization
+
+[apikey](../../README.md#apikey)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
