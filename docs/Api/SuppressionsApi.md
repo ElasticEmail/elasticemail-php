@@ -1,34 +1,35 @@
 # ElasticEmail\SuppressionsApi
 
-Methods used to manage your Suppressions.
+Addresses the account must not send email to.
 
-All URIs are relative to https://api.elasticemail.com/v4, except if the operation defines another base path.
+All URIs are relative to https://api.elasticemail.com/v5, except if the operation defines another base path.
 
 | Method | HTTP request | Description |
 | ------------- | ------------- | ------------- |
-| [**suppressionsBouncesGet()**](SuppressionsApi.md#suppressionsBouncesGet) | **GET** /suppressions/bounces | Get Bounce List |
-| [**suppressionsBouncesImportPost()**](SuppressionsApi.md#suppressionsBouncesImportPost) | **POST** /suppressions/bounces/import | Add Bounces Async |
-| [**suppressionsBouncesPost()**](SuppressionsApi.md#suppressionsBouncesPost) | **POST** /suppressions/bounces | Add Bounces |
+| [**suppressionsBouncesGet()**](SuppressionsApi.md#suppressionsBouncesGet) | **GET** /suppressions/bounces | List Bounced Suppressions |
+| [**suppressionsBouncesImportPost()**](SuppressionsApi.md#suppressionsBouncesImportPost) | **POST** /suppressions/bounces/import | Import Bounced Suppressions |
+| [**suppressionsBouncesPost()**](SuppressionsApi.md#suppressionsBouncesPost) | **POST** /suppressions/bounces | Add Bounced Suppressions |
 | [**suppressionsByEmailDelete()**](SuppressionsApi.md#suppressionsByEmailDelete) | **DELETE** /suppressions/{email} | Delete Suppression |
 | [**suppressionsByEmailGet()**](SuppressionsApi.md#suppressionsByEmailGet) | **GET** /suppressions/{email} | Get Suppression |
-| [**suppressionsComplaintsGet()**](SuppressionsApi.md#suppressionsComplaintsGet) | **GET** /suppressions/complaints | Get Complaints List |
-| [**suppressionsComplaintsImportPost()**](SuppressionsApi.md#suppressionsComplaintsImportPost) | **POST** /suppressions/complaints/import | Add Complaints Async |
-| [**suppressionsComplaintsPost()**](SuppressionsApi.md#suppressionsComplaintsPost) | **POST** /suppressions/complaints | Add Complaints |
-| [**suppressionsGet()**](SuppressionsApi.md#suppressionsGet) | **GET** /suppressions | Get Suppressions |
-| [**suppressionsUnsubscribesGet()**](SuppressionsApi.md#suppressionsUnsubscribesGet) | **GET** /suppressions/unsubscribes | Get Unsubscribes List |
-| [**suppressionsUnsubscribesImportPost()**](SuppressionsApi.md#suppressionsUnsubscribesImportPost) | **POST** /suppressions/unsubscribes/import | Add Unsubscribes Async |
-| [**suppressionsUnsubscribesPost()**](SuppressionsApi.md#suppressionsUnsubscribesPost) | **POST** /suppressions/unsubscribes | Add Unsubscribes |
+| [**suppressionsComplaintsGet()**](SuppressionsApi.md#suppressionsComplaintsGet) | **GET** /suppressions/complaints | List Complaint Suppressions |
+| [**suppressionsComplaintsImportPost()**](SuppressionsApi.md#suppressionsComplaintsImportPost) | **POST** /suppressions/complaints/import | Import Complaint Suppressions |
+| [**suppressionsComplaintsPost()**](SuppressionsApi.md#suppressionsComplaintsPost) | **POST** /suppressions/complaints | Add Complaint Suppressions |
+| [**suppressionsGet()**](SuppressionsApi.md#suppressionsGet) | **GET** /suppressions | List Suppressions |
+| [**suppressionsPost()**](SuppressionsApi.md#suppressionsPost) | **POST** /suppressions | Add Suppressions |
+| [**suppressionsUnsubscribesGet()**](SuppressionsApi.md#suppressionsUnsubscribesGet) | **GET** /suppressions/unsubscribes | List Unsubscribed Suppressions |
+| [**suppressionsUnsubscribesImportPost()**](SuppressionsApi.md#suppressionsUnsubscribesImportPost) | **POST** /suppressions/unsubscribes/import | Import Unsubscribed Suppressions |
+| [**suppressionsUnsubscribesPost()**](SuppressionsApi.md#suppressionsUnsubscribesPost) | **POST** /suppressions/unsubscribes | Add Unsubscribed Suppressions |
 
 
 ## `suppressionsBouncesGet()`
 
 ```php
-suppressionsBouncesGet($search, $limit, $offset): \ElasticEmail\Model\Suppression[]
+suppressionsBouncesGet($search, $limit, $offset, $x_elastic_email_impersonate_as): \ElasticEmail\Model\SuppressionListApi5Envelope
 ```
 
-Get Bounce List
+List Bounced Suppressions
 
-Retrieve your list of bounced emails. Required Access Level: ViewContacts, ViewSuppressions
+Returns recipients whose delivery permanently bounced. Required Access Level: ViewContacts, ViewSuppressions
 
 ### Example
 
@@ -38,9 +39,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\SuppressionsApi(
@@ -49,12 +50,13 @@ $apiInstance = new ElasticEmail\Api\SuppressionsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$search = text; // string | Text fragment used for searching.
-$limit = 100; // int | Maximum number of returned items.
-$offset = 20; // int | How many items should be returned ahead.
+$search = 'search_example'; // string | Optional text in the recipient address.
+$limit = 50; // int | How many suppressions to return.
+$offset = 0; // int | How many suppressions to skip.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->suppressionsBouncesGet($search, $limit, $offset);
+    $result = $apiInstance->suppressionsBouncesGet($search, $limit, $offset, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling SuppressionsApi->suppressionsBouncesGet: ', $e->getMessage(), PHP_EOL;
@@ -65,13 +67,14 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **search** | **string**| Text fragment used for searching. | [optional] |
-| **limit** | **int**| Maximum number of returned items. | [optional] |
-| **offset** | **int**| How many items should be returned ahead. | [optional] |
+| **search** | **string**| Optional text in the recipient address. | [optional] |
+| **limit** | **int**| How many suppressions to return. | [optional] [default to 50] |
+| **offset** | **int**| How many suppressions to skip. | [optional] [default to 0] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\Suppression[]**](../Model/Suppression.md)
+[**\ElasticEmail\Model\SuppressionListApi5Envelope**](../Model/SuppressionListApi5Envelope.md)
 
 ### Authorization
 
@@ -80,7 +83,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -89,12 +92,12 @@ try {
 ## `suppressionsBouncesImportPost()`
 
 ```php
-suppressionsBouncesImportPost($file)
+suppressionsBouncesImportPost($body, $content_disposition, $x_elastic_email_impersonate_as): \ElasticEmail\Model\SuppressionImportApi5Envelope
 ```
 
-Add Bounces Async
+Import Bounced Suppressions
 
-Add Bounced. Required Access Level: ModifyContacts, ModifySuppressions
+Imports a file of recipients whose delivery permanently bounced. Send the file as the raw request body. Send the file's raw bytes as the whole body, not JSON or multipart, with the file's own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation's other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. Required Access Level: ModifyContacts, ModifySuppressions
 
 ### Example
 
@@ -104,9 +107,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\SuppressionsApi(
@@ -115,10 +118,13 @@ $apiInstance = new ElasticEmail\Api\SuppressionsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$file = '/path/to/file.txt'; // \SplFileObject
+$body = '/path/to/file.txt'; // \SplFileObject | Send the file's raw bytes as the whole body, not JSON or multipart, with the file's own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation's other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. File to import, sent as the whole body.
+$content_disposition = 'content_disposition_example'; // string | The file's name, as attachment; filename=\"name.ext\" (or filename*= for a non-ASCII name).
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $apiInstance->suppressionsBouncesImportPost($file);
+    $result = $apiInstance->suppressionsBouncesImportPost($body, $content_disposition, $x_elastic_email_impersonate_as);
+    print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling SuppressionsApi->suppressionsBouncesImportPost: ', $e->getMessage(), PHP_EOL;
 }
@@ -128,11 +134,13 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **file** | **\SplFileObject****\SplFileObject**|  | [optional] |
+| **body** | **\SplFileObject****\SplFileObject**| Send the file&#39;s raw bytes as the whole body, not JSON or multipart, with the file&#39;s own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation&#39;s other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. File to import, sent as the whole body. | |
+| **content_disposition** | **string**| The file&#39;s name, as attachment; filename&#x3D;\&quot;name.ext\&quot; (or filename*&#x3D; for a non-ASCII name). | [optional] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-void (empty response body)
+[**\ElasticEmail\Model\SuppressionImportApi5Envelope**](../Model/SuppressionImportApi5Envelope.md)
 
 ### Authorization
 
@@ -140,8 +148,8 @@ void (empty response body)
 
 ### HTTP request headers
 
-- **Content-Type**: `multipart/form-data`
-- **Accept**: Not defined
+- **Content-Type**: `application/octet-stream`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -150,12 +158,12 @@ void (empty response body)
 ## `suppressionsBouncesPost()`
 
 ```php
-suppressionsBouncesPost($request_body): \ElasticEmail\Model\Suppression[]
+suppressionsBouncesPost($emails_to_suppress, $x_elastic_email_impersonate_as): \ElasticEmail\Model\SuppressionsAddedApi5Envelope
 ```
 
-Add Bounces
+Add Bounced Suppressions
 
-Add Bounced. Required Access Level: ModifyContacts, ModifySuppressions
+Suppresses up to 1,000 recipients whose delivery permanently bounced. Required Access Level: ModifyContacts, ModifySuppressions
 
 ### Example
 
@@ -165,9 +173,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\SuppressionsApi(
@@ -176,10 +184,11 @@ $apiInstance = new ElasticEmail\Api\SuppressionsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$request_body = array('request_body_example'); // string[] | Emails to add as bounces. Limited to 1000 per request
+$emails_to_suppress = new \ElasticEmail\Model\EmailsToSuppress(); // \ElasticEmail\Model\EmailsToSuppress | Addresses to suppress.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->suppressionsBouncesPost($request_body);
+    $result = $apiInstance->suppressionsBouncesPost($emails_to_suppress, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling SuppressionsApi->suppressionsBouncesPost: ', $e->getMessage(), PHP_EOL;
@@ -190,11 +199,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **request_body** | [**string[]**](../Model/string.md)| Emails to add as bounces. Limited to 1000 per request | |
+| **emails_to_suppress** | [**\ElasticEmail\Model\EmailsToSuppress**](../Model/EmailsToSuppress.md)| Addresses to suppress. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\Suppression[]**](../Model/Suppression.md)
+[**\ElasticEmail\Model\SuppressionsAddedApi5Envelope**](../Model/SuppressionsAddedApi5Envelope.md)
 
 ### Authorization
 
@@ -203,7 +213,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: `application/json`
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -212,12 +222,12 @@ try {
 ## `suppressionsByEmailDelete()`
 
 ```php
-suppressionsByEmailDelete($email)
+suppressionsByEmailDelete($email, $human_approved, $x_elastic_email_impersonate_as): \ElasticEmail\Model\SuppressionApi5Envelope
 ```
 
 Delete Suppression
 
-Delete Suppression. Required Access Level: ViewContacts, ViewSuppressions
+Removes one suppressed recipient after the caller confirms a person has approved removal for its particular reason. Required Access Level: ModifyContacts, ModifySuppressions
 
 ### Example
 
@@ -227,9 +237,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\SuppressionsApi(
@@ -238,10 +248,13 @@ $apiInstance = new ElasticEmail\Api\SuppressionsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$email = mail@example.com; // string | Proper email address.
+$email = 'email_example'; // string | Suppressed email address to remove.
+$human_approved = false; // bool | Set to true only after a person has approved removal after inspecting the suppression. This confirmation is not independently verifiable by the API.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $apiInstance->suppressionsByEmailDelete($email);
+    $result = $apiInstance->suppressionsByEmailDelete($email, $human_approved, $x_elastic_email_impersonate_as);
+    print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling SuppressionsApi->suppressionsByEmailDelete: ', $e->getMessage(), PHP_EOL;
 }
@@ -251,11 +264,13 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **email** | **string**| Proper email address. | |
+| **email** | **string**| Suppressed email address to remove. | |
+| **human_approved** | **bool**| Set to true only after a person has approved removal after inspecting the suppression. This confirmation is not independently verifiable by the API. | [optional] [default to false] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-void (empty response body)
+[**\ElasticEmail\Model\SuppressionApi5Envelope**](../Model/SuppressionApi5Envelope.md)
 
 ### Authorization
 
@@ -264,7 +279,7 @@ void (empty response body)
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: Not defined
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -273,12 +288,12 @@ void (empty response body)
 ## `suppressionsByEmailGet()`
 
 ```php
-suppressionsByEmailGet($email): \ElasticEmail\Model\Suppression
+suppressionsByEmailGet($email, $x_elastic_email_impersonate_as): \ElasticEmail\Model\SuppressionApi5Envelope
 ```
 
 Get Suppression
 
-Retrieve your suppression. Required Access Level: ViewContacts, ViewSuppressions
+Returns why one recipient is suppressed and whether a person may decide to remove it. Required Access Level: ViewContacts, ViewSuppressions
 
 ### Example
 
@@ -288,9 +303,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\SuppressionsApi(
@@ -299,10 +314,11 @@ $apiInstance = new ElasticEmail\Api\SuppressionsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$email = mail@example.com; // string | Proper email address.
+$email = 'email_example'; // string | Suppressed email address.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->suppressionsByEmailGet($email);
+    $result = $apiInstance->suppressionsByEmailGet($email, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling SuppressionsApi->suppressionsByEmailGet: ', $e->getMessage(), PHP_EOL;
@@ -313,11 +329,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **email** | **string**| Proper email address. | |
+| **email** | **string**| Suppressed email address. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\Suppression**](../Model/Suppression.md)
+[**\ElasticEmail\Model\SuppressionApi5Envelope**](../Model/SuppressionApi5Envelope.md)
 
 ### Authorization
 
@@ -326,7 +343,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -335,12 +352,12 @@ try {
 ## `suppressionsComplaintsGet()`
 
 ```php
-suppressionsComplaintsGet($search, $limit, $offset): \ElasticEmail\Model\Suppression[]
+suppressionsComplaintsGet($search, $limit, $offset, $x_elastic_email_impersonate_as): \ElasticEmail\Model\SuppressionListApi5Envelope
 ```
 
-Get Complaints List
+List Complaint Suppressions
 
-Retrieve your list of complaints. Required Access Level: ViewContacts, ViewSuppressions
+Returns recipients who reported email as spam or abuse. Required Access Level: ViewContacts, ViewSuppressions
 
 ### Example
 
@@ -350,9 +367,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\SuppressionsApi(
@@ -361,12 +378,13 @@ $apiInstance = new ElasticEmail\Api\SuppressionsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$search = text; // string | Text fragment used for searching.
-$limit = 100; // int | Maximum number of returned items.
-$offset = 20; // int | How many items should be returned ahead.
+$search = 'search_example'; // string | Optional text in the recipient address.
+$limit = 50; // int | How many suppressions to return.
+$offset = 0; // int | How many suppressions to skip.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->suppressionsComplaintsGet($search, $limit, $offset);
+    $result = $apiInstance->suppressionsComplaintsGet($search, $limit, $offset, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling SuppressionsApi->suppressionsComplaintsGet: ', $e->getMessage(), PHP_EOL;
@@ -377,13 +395,14 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **search** | **string**| Text fragment used for searching. | [optional] |
-| **limit** | **int**| Maximum number of returned items. | [optional] |
-| **offset** | **int**| How many items should be returned ahead. | [optional] |
+| **search** | **string**| Optional text in the recipient address. | [optional] |
+| **limit** | **int**| How many suppressions to return. | [optional] [default to 50] |
+| **offset** | **int**| How many suppressions to skip. | [optional] [default to 0] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\Suppression[]**](../Model/Suppression.md)
+[**\ElasticEmail\Model\SuppressionListApi5Envelope**](../Model/SuppressionListApi5Envelope.md)
 
 ### Authorization
 
@@ -392,7 +411,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -401,12 +420,12 @@ try {
 ## `suppressionsComplaintsImportPost()`
 
 ```php
-suppressionsComplaintsImportPost($file)
+suppressionsComplaintsImportPost($body, $content_disposition, $x_elastic_email_impersonate_as): \ElasticEmail\Model\SuppressionImportApi5Envelope
 ```
 
-Add Complaints Async
+Import Complaint Suppressions
 
-Add Complaints. Required Access Level: ModifyContacts, ModifySuppressions
+Imports a file of recipients who reported email as spam or abuse. Send the file as the raw request body. Send the file's raw bytes as the whole body, not JSON or multipart, with the file's own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation's other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. Required Access Level: ModifyContacts, ModifySuppressions
 
 ### Example
 
@@ -416,9 +435,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\SuppressionsApi(
@@ -427,10 +446,13 @@ $apiInstance = new ElasticEmail\Api\SuppressionsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$file = '/path/to/file.txt'; // \SplFileObject
+$body = '/path/to/file.txt'; // \SplFileObject | Send the file's raw bytes as the whole body, not JSON or multipart, with the file's own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation's other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. File to import, sent as the whole body.
+$content_disposition = 'content_disposition_example'; // string | The file's name, as attachment; filename=\"name.ext\" (or filename*= for a non-ASCII name).
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $apiInstance->suppressionsComplaintsImportPost($file);
+    $result = $apiInstance->suppressionsComplaintsImportPost($body, $content_disposition, $x_elastic_email_impersonate_as);
+    print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling SuppressionsApi->suppressionsComplaintsImportPost: ', $e->getMessage(), PHP_EOL;
 }
@@ -440,11 +462,13 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **file** | **\SplFileObject****\SplFileObject**|  | [optional] |
+| **body** | **\SplFileObject****\SplFileObject**| Send the file&#39;s raw bytes as the whole body, not JSON or multipart, with the file&#39;s own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation&#39;s other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. File to import, sent as the whole body. | |
+| **content_disposition** | **string**| The file&#39;s name, as attachment; filename&#x3D;\&quot;name.ext\&quot; (or filename*&#x3D; for a non-ASCII name). | [optional] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-void (empty response body)
+[**\ElasticEmail\Model\SuppressionImportApi5Envelope**](../Model/SuppressionImportApi5Envelope.md)
 
 ### Authorization
 
@@ -452,8 +476,8 @@ void (empty response body)
 
 ### HTTP request headers
 
-- **Content-Type**: `multipart/form-data`
-- **Accept**: Not defined
+- **Content-Type**: `application/octet-stream`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -462,12 +486,12 @@ void (empty response body)
 ## `suppressionsComplaintsPost()`
 
 ```php
-suppressionsComplaintsPost($request_body): \ElasticEmail\Model\Suppression[]
+suppressionsComplaintsPost($emails_to_suppress, $x_elastic_email_impersonate_as): \ElasticEmail\Model\SuppressionsAddedApi5Envelope
 ```
 
-Add Complaints
+Add Complaint Suppressions
 
-Add Complaints. Required Access Level: ModifyContacts, ModifySuppressions
+Suppresses up to 1,000 recipients who reported email as spam or abuse. Required Access Level: ModifyContacts, ModifySuppressions
 
 ### Example
 
@@ -477,9 +501,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\SuppressionsApi(
@@ -488,10 +512,11 @@ $apiInstance = new ElasticEmail\Api\SuppressionsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$request_body = array('request_body_example'); // string[] | Emails to add as complaints. Limited to 1000 per request
+$emails_to_suppress = new \ElasticEmail\Model\EmailsToSuppress(); // \ElasticEmail\Model\EmailsToSuppress | Addresses to suppress.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->suppressionsComplaintsPost($request_body);
+    $result = $apiInstance->suppressionsComplaintsPost($emails_to_suppress, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling SuppressionsApi->suppressionsComplaintsPost: ', $e->getMessage(), PHP_EOL;
@@ -502,11 +527,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **request_body** | [**string[]**](../Model/string.md)| Emails to add as complaints. Limited to 1000 per request | |
+| **emails_to_suppress** | [**\ElasticEmail\Model\EmailsToSuppress**](../Model/EmailsToSuppress.md)| Addresses to suppress. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\Suppression[]**](../Model/Suppression.md)
+[**\ElasticEmail\Model\SuppressionsAddedApi5Envelope**](../Model/SuppressionsAddedApi5Envelope.md)
 
 ### Authorization
 
@@ -515,7 +541,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: `application/json`
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -524,12 +550,12 @@ try {
 ## `suppressionsGet()`
 
 ```php
-suppressionsGet($limit, $offset): \ElasticEmail\Model\Suppression[]
+suppressionsGet($limit, $offset, $x_elastic_email_impersonate_as): \ElasticEmail\Model\SuppressionListApi5Envelope
 ```
 
-Get Suppressions
+List Suppressions
 
-Retrieve your suppressions. Required Access Level: ViewContacts, ViewSuppressions
+Returns suppressed recipients on the account, regardless of their suppression reason. Required Access Level: ViewContacts, ViewSuppressions
 
 ### Example
 
@@ -539,9 +565,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\SuppressionsApi(
@@ -550,11 +576,12 @@ $apiInstance = new ElasticEmail\Api\SuppressionsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$limit = 100; // int | Maximum number of returned items.
-$offset = 20; // int | How many items should be returned ahead.
+$limit = 50; // int | How many suppressions to return.
+$offset = 0; // int | How many suppressions to skip.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->suppressionsGet($limit, $offset);
+    $result = $apiInstance->suppressionsGet($limit, $offset, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling SuppressionsApi->suppressionsGet: ', $e->getMessage(), PHP_EOL;
@@ -565,12 +592,13 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **limit** | **int**| Maximum number of returned items. | [optional] |
-| **offset** | **int**| How many items should be returned ahead. | [optional] |
+| **limit** | **int**| How many suppressions to return. | [optional] [default to 50] |
+| **offset** | **int**| How many suppressions to skip. | [optional] [default to 0] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\Suppression[]**](../Model/Suppression.md)
+[**\ElasticEmail\Model\SuppressionListApi5Envelope**](../Model/SuppressionListApi5Envelope.md)
 
 ### Authorization
 
@@ -579,21 +607,21 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
 [[Back to README]](../../README.md)
 
-## `suppressionsUnsubscribesGet()`
+## `suppressionsPost()`
 
 ```php
-suppressionsUnsubscribesGet($search, $limit, $offset): \ElasticEmail\Model\Suppression[]
+suppressionsPost($suppressions_to_add, $x_elastic_email_impersonate_as): \ElasticEmail\Model\SuppressionsAddedApi5Envelope
 ```
 
-Get Unsubscribes List
+Add Suppressions
 
-Retrieve your list of unsubscribes. Required Access Level: ViewContacts, ViewSuppressions
+Suppresses up to 1,000 recipients for one specified reason. Required Access Level: ModifyContacts, ModifySuppressions
 
 ### Example
 
@@ -603,9 +631,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\SuppressionsApi(
@@ -614,12 +642,77 @@ $apiInstance = new ElasticEmail\Api\SuppressionsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$search = text; // string | Text fragment used for searching.
-$limit = 100; // int | Maximum number of returned items.
-$offset = 20; // int | How many items should be returned ahead.
+$suppressions_to_add = new \ElasticEmail\Model\SuppressionsToAdd(); // \ElasticEmail\Model\SuppressionsToAdd | Addresses and the reason to suppress them.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->suppressionsUnsubscribesGet($search, $limit, $offset);
+    $result = $apiInstance->suppressionsPost($suppressions_to_add, $x_elastic_email_impersonate_as);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling SuppressionsApi->suppressionsPost: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **suppressions_to_add** | [**\ElasticEmail\Model\SuppressionsToAdd**](../Model/SuppressionsToAdd.md)| Addresses and the reason to suppress them. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
+
+### Return type
+
+[**\ElasticEmail\Model\SuppressionsAddedApi5Envelope**](../Model/SuppressionsAddedApi5Envelope.md)
+
+### Authorization
+
+[apikey](../../README.md#apikey)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `suppressionsUnsubscribesGet()`
+
+```php
+suppressionsUnsubscribesGet($search, $limit, $offset, $x_elastic_email_impersonate_as): \ElasticEmail\Model\SuppressionListApi5Envelope
+```
+
+List Unsubscribed Suppressions
+
+Returns recipients who opted out of email. Required Access Level: ViewContacts, ViewSuppressions
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure API key authorization: apikey
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
+// Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
+
+
+$apiInstance = new ElasticEmail\Api\SuppressionsApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$search = 'search_example'; // string | Optional text in the recipient address.
+$limit = 50; // int | How many suppressions to return.
+$offset = 0; // int | How many suppressions to skip.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
+
+try {
+    $result = $apiInstance->suppressionsUnsubscribesGet($search, $limit, $offset, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling SuppressionsApi->suppressionsUnsubscribesGet: ', $e->getMessage(), PHP_EOL;
@@ -630,13 +723,14 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **search** | **string**| Text fragment used for searching. | [optional] |
-| **limit** | **int**| Maximum number of returned items. | [optional] |
-| **offset** | **int**| How many items should be returned ahead. | [optional] |
+| **search** | **string**| Optional text in the recipient address. | [optional] |
+| **limit** | **int**| How many suppressions to return. | [optional] [default to 50] |
+| **offset** | **int**| How many suppressions to skip. | [optional] [default to 0] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\Suppression[]**](../Model/Suppression.md)
+[**\ElasticEmail\Model\SuppressionListApi5Envelope**](../Model/SuppressionListApi5Envelope.md)
 
 ### Authorization
 
@@ -645,7 +739,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -654,12 +748,12 @@ try {
 ## `suppressionsUnsubscribesImportPost()`
 
 ```php
-suppressionsUnsubscribesImportPost($file)
+suppressionsUnsubscribesImportPost($body, $content_disposition, $x_elastic_email_impersonate_as): \ElasticEmail\Model\SuppressionImportApi5Envelope
 ```
 
-Add Unsubscribes Async
+Import Unsubscribed Suppressions
 
-Add Unsubscribes. Required Access Level: ModifyContacts, ModifySuppressions
+Imports a file of recipients who opted out of email. Send the file as the raw request body. Send the file's raw bytes as the whole body, not JSON or multipart, with the file's own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation's other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. Required Access Level: ModifyContacts, ModifySuppressions
 
 ### Example
 
@@ -669,9 +763,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\SuppressionsApi(
@@ -680,10 +774,13 @@ $apiInstance = new ElasticEmail\Api\SuppressionsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$file = '/path/to/file.txt'; // \SplFileObject
+$body = '/path/to/file.txt'; // \SplFileObject | Send the file's raw bytes as the whole body, not JSON or multipart, with the file's own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation's other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. File to import, sent as the whole body.
+$content_disposition = 'content_disposition_example'; // string | The file's name, as attachment; filename=\"name.ext\" (or filename*= for a non-ASCII name).
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $apiInstance->suppressionsUnsubscribesImportPost($file);
+    $result = $apiInstance->suppressionsUnsubscribesImportPost($body, $content_disposition, $x_elastic_email_impersonate_as);
+    print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling SuppressionsApi->suppressionsUnsubscribesImportPost: ', $e->getMessage(), PHP_EOL;
 }
@@ -693,11 +790,13 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **file** | **\SplFileObject****\SplFileObject**|  | [optional] |
+| **body** | **\SplFileObject****\SplFileObject**| Send the file&#39;s raw bytes as the whole body, not JSON or multipart, with the file&#39;s own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation&#39;s other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. File to import, sent as the whole body. | |
+| **content_disposition** | **string**| The file&#39;s name, as attachment; filename&#x3D;\&quot;name.ext\&quot; (or filename*&#x3D; for a non-ASCII name). | [optional] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-void (empty response body)
+[**\ElasticEmail\Model\SuppressionImportApi5Envelope**](../Model/SuppressionImportApi5Envelope.md)
 
 ### Authorization
 
@@ -705,8 +804,8 @@ void (empty response body)
 
 ### HTTP request headers
 
-- **Content-Type**: `multipart/form-data`
-- **Accept**: Not defined
+- **Content-Type**: `application/octet-stream`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -715,12 +814,12 @@ void (empty response body)
 ## `suppressionsUnsubscribesPost()`
 
 ```php
-suppressionsUnsubscribesPost($request_body): \ElasticEmail\Model\Suppression[]
+suppressionsUnsubscribesPost($emails_to_suppress, $x_elastic_email_impersonate_as): \ElasticEmail\Model\SuppressionsAddedApi5Envelope
 ```
 
-Add Unsubscribes
+Add Unsubscribed Suppressions
 
-Add Unsubscribes. Required Access Level: ModifyContacts, ModifySuppressions
+Suppresses up to 1,000 recipients who opted out of email. Required Access Level: ModifyContacts, ModifySuppressions
 
 ### Example
 
@@ -730,9 +829,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\SuppressionsApi(
@@ -741,10 +840,11 @@ $apiInstance = new ElasticEmail\Api\SuppressionsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$request_body = array('request_body_example'); // string[] | Emails to add as unsubscribes. Limited to 1000 per request
+$emails_to_suppress = new \ElasticEmail\Model\EmailsToSuppress(); // \ElasticEmail\Model\EmailsToSuppress | Addresses to suppress.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->suppressionsUnsubscribesPost($request_body);
+    $result = $apiInstance->suppressionsUnsubscribesPost($emails_to_suppress, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling SuppressionsApi->suppressionsUnsubscribesPost: ', $e->getMessage(), PHP_EOL;
@@ -755,11 +855,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **request_body** | [**string[]**](../Model/string.md)| Emails to add as unsubscribes. Limited to 1000 per request | |
+| **emails_to_suppress** | [**\ElasticEmail\Model\EmailsToSuppress**](../Model/EmailsToSuppress.md)| Addresses to suppress. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\Suppression[]**](../Model/Suppression.md)
+[**\ElasticEmail\Model\SuppressionsAddedApi5Envelope**](../Model/SuppressionsAddedApi5Envelope.md)
 
 ### Authorization
 
@@ -768,7 +869,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: `application/json`
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)

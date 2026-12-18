@@ -1,7 +1,7 @@
 <?php
 /*
 * API Docs
-* https://elasticemail.com/developers/api-documentation/rest-api#operation/templatesByNameGet
+* https://docs.elasticemail.com/docs/api-reference/v5/templates/add-template
 *
 * Snippets
 * https://github.com/ElasticEmail/elasticemail-php
@@ -14,9 +14,9 @@ if (!$apiKey) {
     throw new RuntimeException('Set the ELASTICEMAIL_API_KEY environment variable');
 }
 
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', $apiKey);
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', $apiKey);
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 $apiInstance = new ElasticEmail\Api\TemplatesApi(
     // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
@@ -25,10 +25,10 @@ $apiInstance = new ElasticEmail\Api\TemplatesApi(
     $config
 );
 
-$template_payload = new \ElasticEmail\Model\TemplatePayload([
+$template_payload = new \ElasticEmail\Model\TemplateToSave([
     "name" => "My New Template",
     "subject" => "Newsletter",
-    "body" => [new \ElasticEmail\Model\BodyPart([
+    "body" => [new \ElasticEmail\Model\TemplateBodyPart([
         "content_type" => "HTML",
         "content" => '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
         <html xmlns="http://www.w3.org/1999/xhtml" lang="EN">
@@ -51,11 +51,11 @@ $template_payload = new \ElasticEmail\Model\TemplatePayload([
         ])
     ],
     "template_scope" => "Global"
-]); // \ElasticEmail\Model\TemplatePayload
+]); // \ElasticEmail\Model\TemplateToSave
 
 try {
     $response = $apiInstance->templatesPost($template_payload);
-    print('<pre>' . print_r( $response, true) . '</pre>');
-} catch (Exception $e) {
-    echo 'Exception when calling TemplatesApi->templatesPost: ', $e->getMessage(), PHP_EOL;
+    print('<pre>' . print_r( $response->getData(), true) . '</pre>');
+} catch (ElasticEmail\ApiException $e) {
+    echo 'Exception when calling TemplatesApi->templatesPost: ', $e->getCode(), ' ', $e->getResponseObject()?->getCode() ?? $e->getMessage(), PHP_EOL;
 }

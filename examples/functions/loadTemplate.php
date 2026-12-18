@@ -1,7 +1,7 @@
 <?php
 /*
 * API Docs
-* https://elasticemail.com/developers/api-documentation/rest-api#operation/templatesByNameGet
+* https://docs.elasticemail.com/docs/api-reference/v5/templates/get-template
 *
 * Snippets
 * https://github.com/ElasticEmail/elasticemail-php
@@ -14,9 +14,9 @@ if (!$apiKey) {
     throw new RuntimeException('Set the ELASTICEMAIL_API_KEY environment variable');
 }
 
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', $apiKey);
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', $apiKey);
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 $apiInstance = new ElasticEmail\Api\TemplatesApi(
     // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
@@ -28,8 +28,8 @@ $apiInstance = new ElasticEmail\Api\TemplatesApi(
 $name = "My Template"; // string | Name of template.
 
 try {
-    $response = $apiInstance->templatesByNameGet($name);
-    print('<pre>' . print_r( $response, true) . '</pre>');
-} catch (Exception $e) {
-    echo 'Exception when calling TemplatesApi->templatesByNameGet: ', $e->getMessage(), PHP_EOL;
+    $response = $apiInstance->templatesByTemplatenameGet($name);
+    print('<pre>' . print_r( $response->getData(), true) . '</pre>');
+} catch (ElasticEmail\ApiException $e) {
+    echo 'Exception when calling TemplatesApi->templatesByTemplatenameGet: ', $e->getCode(), ' ', $e->getResponseObject()?->getCode() ?? $e->getMessage(), PHP_EOL;
 }

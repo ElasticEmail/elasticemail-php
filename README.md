@@ -7,12 +7,12 @@
 # Elastic Email PHP SDK
 
 <!-- BEGIN GENERATED:header -->
-The official PHP client library for the [Elastic Email](https://elasticemail.com) REST API v4.
+The official PHP client library for the [Elastic Email](https://elasticemail.com) REST API v5.
 
 [![Packagist](https://img.shields.io/packagist/v/elasticemail/elasticemail-php?logo=packagist&logoColor=white&label=Packagist&color=F28D1A)](https://packagist.org/packages/elasticemail/elasticemail-php)
 [![Packagist downloads](https://img.shields.io/packagist/dt/elasticemail/elasticemail-php?logo=packagist&logoColor=white&label=downloads&color=F28D1A)](https://packagist.org/packages/elasticemail/elasticemail-php/stats)
 [![PHP](https://img.shields.io/badge/PHP-7.4%20%7C%208.x-777BB4?logo=php&logoColor=white)](https://www.php.net/supported-versions.php)
-[![API](https://img.shields.io/badge/API-v4-0A7BBB)](https://elasticemail.com/developers/api-documentation/rest-api)
+[![API](https://img.shields.io/badge/API-v5-0A7BBB)](https://docs.elasticemail.com/docs/api-reference/v5)
 [![OpenAPI Generator](https://img.shields.io/badge/generated%20by-OpenAPI%20Generator-6BA539?logo=openapiinitiative&logoColor=white)](https://openapi-generator.tech)
 [![MCP](https://img.shields.io/badge/MCP-compatible-5A45FF)](#use-with-ai-agents)
 [![License: MIT](https://img.shields.io/github/license/ElasticEmail/elasticemail-php?color=yellow)](LICENSE)
@@ -104,7 +104,7 @@ Or add it to your `composer.json`:
 ```json
 {
   "require": {
-    "elasticemail/elasticemail-php": "^4.5"
+    "elasticemail/elasticemail-php": "^5.0"
   }
 }
 ```
@@ -133,7 +133,7 @@ use ElasticEmail\Configuration;
 use ElasticEmail\Model;
 
 $config = Configuration::getDefaultConfiguration()
-    ->setApiKey('X-ElasticEmail-ApiKey', getenv('ELASTICEMAIL_API_KEY'));
+    ->setApiKey('X-Auth-Token', getenv('ELASTICEMAIL_API_KEY'));
 ```
 
 > [!TIP]
@@ -144,20 +144,20 @@ $config = Configuration::getDefaultConfiguration()
 ```php
 $emails = new EmailsApi(new GuzzleHttp\Client(), $config);
 
-$message = new Model\EmailTransactionalMessageData([
-    'recipients' => new Model\TransactionalRecipient([
+$message = new Model\TransactionalEmail([
+    'recipients' => new Model\TransactionalEmailRecipients([
         'to' => ['john.doe@example.com'],
     ]),
     'content' => new Model\EmailContent([
         'from' => 'My App <no-reply@yourdomain.com>',
         'subject' => 'Welcome aboard!',
         'body' => [
-            new Model\BodyPart([
-                'content_type' => Model\BodyContentType::HTML,
+            new Model\EmailBodyPart([
+                'content_type' => Model\EmailBodyType::HTML,
                 'content' => '<h1>Hello!</h1><p>Thanks for signing up.</p>',
             ]),
-            new Model\BodyPart([
-                'content_type' => Model\BodyContentType::PLAIN_TEXT,
+            new Model\EmailBodyPart([
+                'content_type' => Model\EmailBodyType::PLAIN_TEXT,
                 'content' => 'Hello! Thanks for signing up.',
             ]),
         ],
@@ -165,18 +165,22 @@ $message = new Model\EmailTransactionalMessageData([
 ]);
 
 try {
-    $result = $emails->emailsTransactionalPost($message);
-    echo "Sent. TransactionID: {$result->getTransactionId()}, MessageID: {$result->getMessageId()}", PHP_EOL;
+    $result = $emails->emailsTransactionalPost($message)->getData();
+    echo "Sent. TransactionId: {$result->getTransactionId()}, MessageId: {$result->getMessageId()}", PHP_EOL;
 } catch (ApiException $e) {
-    echo "Elastic Email API error {$e->getCode()}: {$e->getMessage()}", PHP_EOL;
+    // Errors are application/problem+json: getResponseObject() is a Model\Api5Problem with a stable code.
+    $problem = $e->getResponseObject();
+    echo "Elastic Email API error {$e->getCode()}: ", $problem?->getCode() ?? $e->getMessage(), PHP_EOL;
 }
 ```
 
 The `from` address must use a domain you've [verified in your Elastic Email account](https://docs.elasticemail.com/docs/verify-domain).
 
+Every successful call returns an envelope: the result is in `getData()` (an array, plus `getPage()`, for lists), next to `getState()`, `getBlockers()` and `getNextSteps()`. A failed call throws an `ApiException` whose `getResponseObject()` is the `application/problem+json` body as a `Model\Api5Problem`: `getCode()` (such as `unauthenticated`, `validation_failed` or `domain_not_found`), `getTitle()`, `getDetail()`, `getStatus()` and `getBlockers()`.
+
 ### Retry a send safely (Idempotency-Key)
 
-Pass an `Idempotency-Key` to `emailsPost`, `emailsTransactionalPost` or `emailsMergefilePost` so a retry after a timeout or a dropped connection can't send the same email twice. If Elastic Email already processed the key, it returns the stored response (same `TransactionID` and `MessageID`, with an `Idempotency-Replayed: true` header) and sends nothing again.
+Pass an `Idempotency-Key` to `emailsPost`, `emailsTransactionalPost`, `emailsMergeFilePost` or the `…WithAttachmentsPost` sends so a retry after a timeout or a dropped connection can't send the same email twice. If Elastic Email already processed the key, it returns the stored response (same `TransactionId` and `MessageId`) and sends nothing again.
 
 ```php
 // One key per logical send (a UUID v4); reuse it only to retry that same send.
@@ -195,24 +199,24 @@ for ($attempt = 1; ; $attempt++) {
         if (!$retryable || $attempt === 3) {
             throw $e;
         }
-        sleep((int) ($e->getResponseHeaders()['Retry-After'][0] ?? 2));
+        sleep($e->getResponseObject()?->getPoll()?->getAfterSeconds() ?? 2);
     }
 }
 ```
 
-Keys are kept for 24 hours per account, and a retry must send the same body: reusing a key with a different request returns `422`. A `409` means the first request with that key is still running, and a `503` means the key couldn't be checked, so wait for `Retry-After` and retry with the same key. The header is optional, and sends without it work as before.
+Keys are kept for 24 hours per account, and a retry must send the same body: reusing a key with a different request returns `422` (`idempotency_key_reused`). A `409` (`idempotency_key_in_progress`) means the first request with that key is still running, and a `503` (`idempotency_key_unconfirmed`) means the key couldn't be checked, so wait for the problem's `poll` seconds and retry with the same key. The header is optional, and sends without it work as before.
 
 ### Send from a template with merge fields
 
 ```php
-$message = new Model\EmailTransactionalMessageData([
-    'recipients' => new Model\TransactionalRecipient([
+$message = new Model\TransactionalEmail([
+    'recipients' => new Model\TransactionalEmailRecipients([
         'to' => ['john.doe@example.com'],
     ]),
     'content' => new Model\EmailContent([
         'from' => 'My App <no-reply@yourdomain.com>',
         'template_name' => 'welcome-template',
-        'merge' => ['firstname' => 'John'],
+        'merge' => [new Model\EmailMergeField(['name' => 'firstname', 'value' => 'John'])],
     ]),
 ]);
 
@@ -237,27 +241,26 @@ $emails = new EmailsApi($client, $config);
 Webhooks can sign every request with HMAC-SHA256 and send events as a `POST` with a JSON body. Both options are set when you create the webhook and can't be changed later. Webhooks created without them keep working as unsigned `GET` requests.
 
 ```php
-use ElasticEmail\Api\WebhookApi;
-use ElasticEmail\Model\WebhookCreatePayload;
-use ElasticEmail\Model\WebhookDeliveryMethod;
+use ElasticEmail\Api\WebhooksApi;
+use ElasticEmail\Model\WebhookDelivery;
+use ElasticEmail\Model\WebhookEventsToAdd;
+use ElasticEmail\Model\WebhookToAdd;
 
-$webhookApi = new WebhookApi(new GuzzleHttp\Client(), $config);
+$webhooksApi = new WebhooksApi(new GuzzleHttp\Client(), $config);
 
-$webhook = $webhookApi->webhookPost(new WebhookCreatePayload([
+$webhook = $webhooksApi->webhooksPost(new WebhookToAdd([
     'name' => 'my-webhook',
     'url' => 'https://your-app.example.com/webhook',
-    'notification_for_sent' => true,
-    'notification_for_opened' => true,
-    'notification_for_clicked' => true,
-    'enable_signing' => true,
-    'delivery_method' => WebhookDeliveryMethod::POST_JSON,
-]));
+    'events' => new WebhookEventsToAdd(['sent' => true, 'opened' => true, 'clicked' => true]),
+    'signing_enabled' => true,
+    'delivery_method' => WebhookDelivery::POST_JSON,
+]))->getData();
 
 // Returned only now: store it, e.g. as ELASTICEMAIL_WEBHOOK_SECRET.
 echo $webhook->getSigningSecret();
 ```
 
-`SigningSecret` is returned only when the webhook is created and when you rotate it with `webhookByPublicidSecretRotatePost`, so store it right away. Each signed request carries `X-ElasticEmail-Timestamp` and `X-ElasticEmail-Signature: v1=<hex>`, where the signature is `hex(HMAC-SHA256(secret, "{timestamp}\n{METHOD}\n{path and query}\n{raw body}"))`. Verify it against the raw body before you parse the JSON, reject timestamps more than 5 minutes old, and compare in constant time. The [webhooks guide](https://github.com/ElasticEmail/elasticemail-examples/blob/main/docs/webhooks.md) and the [examples repository](https://github.com/ElasticEmail/elasticemail-examples) have ready-made handlers.
+`SigningSecret` is returned only when the webhook is created and when you rotate it with `webhooksByWebhookidSecretRotatePost`, so store it right away. Each signed request carries `X-ElasticEmail-Timestamp` and `X-ElasticEmail-Signature: v1=<hex>`, where the signature is `hex(HMAC-SHA256(secret, "{timestamp}\n{METHOD}\n{path and query}\n{raw body}"))`. Verify it against the raw body before you parse the JSON, reject timestamps more than 5 minutes old, and compare in constant time. The [webhooks guide](https://github.com/ElasticEmail/elasticemail-examples/blob/main/docs/webhooks.md) and the [examples repository](https://github.com/ElasticEmail/elasticemail-examples) have ready-made handlers.
 
 ## More examples
 
@@ -302,8 +305,7 @@ This repository also includes short snippets for common tasks in [`examples/func
 
 | Scheme | Header | Used for |
 | --- | --- | --- |
-| `apikey` | `X-ElasticEmail-ApiKey` | All standard API calls |
-| `ApiKeyAuthCustomBranding` | `X-Auth-Token` | Custom-branding (white-label) accounts |
+| `apikey` | `X-Auth-Token` | All API calls |
 
 ## Use with AI agents
 
@@ -319,7 +321,7 @@ Things to ask an agent once it's connected:
 ## API limits
 
 <!-- BEGIN GENERATED:api-limits -->
-- Up to **20 concurrent connections** per account. The API doesn't return `429`; a `5xx` under load means slow down and retry with backoff
+- Up to **20 concurrent connections** per account. Past the rate limit the API returns `429` with the code `rate_limited`: wait the `poll.after_seconds` it gives and retry
 - A request with no response for about **50 seconds** fails with a gateway error (`5xx`)
 - Up to **50 recipients** per `POST /emails/transactional` and **1000 contacts or suppressions** per upload (`413` above that). For more recipients, send one bulk `POST /emails`
 <!-- END GENERATED:api-limits -->
@@ -327,130 +329,143 @@ Things to ask an agent once it's connected:
 ## API reference
 
 <!-- BEGIN GENERATED:api-reference -->
-All URIs are relative to `https://api.elasticemail.com/v4`. The SDK covers **117 endpoints** across 18 API classes: `AccountApi`, `AccountsApi`, `CampaignsApi`, `ContactsApi`, `DomainsApi`, `EmailsApi`, `EventsApi`, `FilesApi`, `InboundRouteApi`, `ListsApi`, `SecurityApi`, `SegmentsApi`, `StatisticsApi`, `SubAccountsApi`, `SuppressionsApi`, `TemplatesApi`, `VerificationsApi` and `WebhookApi`.
+All URIs are relative to `https://api.elasticemail.com/v5`. The SDK covers **130 endpoints** across 16 API classes: `CampaignsApi`, `ContactsApi`, `DomainsApi`, `EmailsApi`, `EventsApi`, `FilesApi`, `InboundRoutesApi`, `ListsApi`, `SecurityApi`, `SegmentsApi`, `StatisticsApi`, `SubAccountsApi`, `SuppressionsApi`, `TemplatesApi`, `VerificationsApi` and `WebhooksApi`.
 
 <details>
 <summary><strong>Show all endpoints</strong></summary>
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
-*AccountApi* | [**accountGet**](docs/Api/AccountApi.md#accountget) | **GET** /account | Load Account
-*AccountsApi* | [**accountsGet**](docs/Api/AccountsApi.md#accountsget) | **GET** /accounts | Load Available Accounts
-*CampaignsApi* | [**campaignsAutomationByNameTriggerPost**](docs/Api/CampaignsApi.md#campaignsautomationbynametriggerpost) | **POST** /campaigns/automation/{name}/trigger | Trigger Automation for Contact
-*CampaignsApi* | [**campaignsByNameDelete**](docs/Api/CampaignsApi.md#campaignsbynamedelete) | **DELETE** /campaigns/{name} | Delete Campaign
-*CampaignsApi* | [**campaignsByNameGet**](docs/Api/CampaignsApi.md#campaignsbynameget) | **GET** /campaigns/{name} | Load Campaign
-*CampaignsApi* | [**campaignsByNamePausePut**](docs/Api/CampaignsApi.md#campaignsbynamepauseput) | **PUT** /campaigns/{name}/pause | Pause Campaign
-*CampaignsApi* | [**campaignsByNamePut**](docs/Api/CampaignsApi.md#campaignsbynameput) | **PUT** /campaigns/{name} | Update Campaign
-*CampaignsApi* | [**campaignsGet**](docs/Api/CampaignsApi.md#campaignsget) | **GET** /campaigns | Load Campaigns
+*CampaignsApi* | [**campaignsAutomationByAutomationnameTriggerPost**](docs/Api/CampaignsApi.md#campaignsautomationbyautomationnametriggerpost) | **POST** /campaigns/automation/{automationName}/trigger | Trigger Automation for Contact
+*CampaignsApi* | [**campaignsByCampaignnameDelete**](docs/Api/CampaignsApi.md#campaignsbycampaignnamedelete) | **DELETE** /campaigns/{campaignName} | Delete Campaign
+*CampaignsApi* | [**campaignsByCampaignnameGet**](docs/Api/CampaignsApi.md#campaignsbycampaignnameget) | **GET** /campaigns/{campaignName} | Load Campaign
+*CampaignsApi* | [**campaignsByCampaignnamePausePut**](docs/Api/CampaignsApi.md#campaignsbycampaignnamepauseput) | **PUT** /campaigns/{campaignName}/pause | Pause Campaign
+*CampaignsApi* | [**campaignsByCampaignnamePut**](docs/Api/CampaignsApi.md#campaignsbycampaignnameput) | **PUT** /campaigns/{campaignName} | Update Campaign
+*CampaignsApi* | [**campaignsGet**](docs/Api/CampaignsApi.md#campaignsget) | **GET** /campaigns | List Campaigns
 *CampaignsApi* | [**campaignsPost**](docs/Api/CampaignsApi.md#campaignspost) | **POST** /campaigns | Add Campaign
 *ContactsApi* | [**contactsByEmailDelete**](docs/Api/ContactsApi.md#contactsbyemaildelete) | **DELETE** /contacts/{email} | Delete Contact
-*ContactsApi* | [**contactsByEmailGet**](docs/Api/ContactsApi.md#contactsbyemailget) | **GET** /contacts/{email} | Load Contact
-*ContactsApi* | [**contactsByEmailPut**](docs/Api/ContactsApi.md#contactsbyemailput) | **PUT** /contacts/{email} | Update Contact
-*ContactsApi* | [**contactsDeletePost**](docs/Api/ContactsApi.md#contactsdeletepost) | **POST** /contacts/delete | Delete Contacts Bulk
-*ContactsApi* | [**contactsExportByIdStatusGet**](docs/Api/ContactsApi.md#contactsexportbyidstatusget) | **GET** /contacts/export/{id}/status | Check Export Status
+*ContactsApi* | [**contactsByEmailGet**](docs/Api/ContactsApi.md#contactsbyemailget) | **GET** /contacts/{email} | Get Contact
+*ContactsApi* | [**contactsByEmailHistoryGet**](docs/Api/ContactsApi.md#contactsbyemailhistoryget) | **GET** /contacts/{email}/history | Load Contact History
+*ContactsApi* | [**contactsByEmailPatch**](docs/Api/ContactsApi.md#contactsbyemailpatch) | **PATCH** /contacts/{email} | Update Contact
+*ContactsApi* | [**contactsDeleteBy-rulePost**](docs/Api/ContactsApi.md#contactsdeleteby-rulepost) | **POST** /contacts/delete/by-rule | Delete Contacts by Rule
+*ContactsApi* | [**contactsDeletePost**](docs/Api/ContactsApi.md#contactsdeletepost) | **POST** /contacts/delete | Delete Contacts
+*ContactsApi* | [**contactsExportAllPost**](docs/Api/ContactsApi.md#contactsexportallpost) | **POST** /contacts/export/all | Export All Contacts
+*ContactsApi* | [**contactsExportBy-rulePost**](docs/Api/ContactsApi.md#contactsexportby-rulepost) | **POST** /contacts/export/by-rule | Export Contacts by Rule
+*ContactsApi* | [**contactsExportByIdStatusGet**](docs/Api/ContactsApi.md#contactsexportbyidstatusget) | **GET** /contacts/export/{id}/status | Get Contact Export Status
 *ContactsApi* | [**contactsExportPost**](docs/Api/ContactsApi.md#contactsexportpost) | **POST** /contacts/export | Export Contacts
-*ContactsApi* | [**contactsGet**](docs/Api/ContactsApi.md#contactsget) | **GET** /contacts | Load Contacts
-*ContactsApi* | [**contactsImportPost**](docs/Api/ContactsApi.md#contactsimportpost) | **POST** /contacts/import | Upload Contacts
-*ContactsApi* | [**contactsPost**](docs/Api/ContactsApi.md#contactspost) | **POST** /contacts | Add Contact
+*ContactsApi* | [**contactsGet**](docs/Api/ContactsApi.md#contactsget) | **GET** /contacts | List Contacts
+*ContactsApi* | [**contactsImportFrom-urlPost**](docs/Api/ContactsApi.md#contactsimportfrom-urlpost) | **POST** /contacts/import/from-url | Import Contacts from URL
+*ContactsApi* | [**contactsImportPost**](docs/Api/ContactsApi.md#contactsimportpost) | **POST** /contacts/import | Import Contacts
+*ContactsApi* | [**contactsPost**](docs/Api/ContactsApi.md#contactspost) | **POST** /contacts | Add Contacts
 *DomainsApi* | [**domainsByDomainDelete**](docs/Api/DomainsApi.md#domainsbydomaindelete) | **DELETE** /domains/{domain} | Delete Domain
+*DomainsApi* | [**domainsByDomainDkimPost**](docs/Api/DomainsApi.md#domainsbydomaindkimpost) | **POST** /domains/{domain}/dkim | Generate DKIM Keys
 *DomainsApi* | [**domainsByDomainGet**](docs/Api/DomainsApi.md#domainsbydomainget) | **GET** /domains/{domain} | Load Domain
 *DomainsApi* | [**domainsByDomainPut**](docs/Api/DomainsApi.md#domainsbydomainput) | **PUT** /domains/{domain} | Update Domain
-*DomainsApi* | [**domainsByDomainRestrictedGet**](docs/Api/DomainsApi.md#domainsbydomainrestrictedget) | **GET** /domains/{domain}/restricted | Check for domain restriction
+*DomainsApi* | [**domainsByDomainRestrictedGet**](docs/Api/DomainsApi.md#domainsbydomainrestrictedget) | **GET** /domains/{domain}/restricted | Check Domain Restriction
 *DomainsApi* | [**domainsByDomainVerificationPut**](docs/Api/DomainsApi.md#domainsbydomainverificationput) | **PUT** /domains/{domain}/verification | Verify Domain
-*DomainsApi* | [**domainsByEmailDefaultPatch**](docs/Api/DomainsApi.md#domainsbyemaildefaultpatch) | **PATCH** /domains/{email}/default | Set Default
-*DomainsApi* | [**domainsGet**](docs/Api/DomainsApi.md#domainsget) | **GET** /domains | Load Domains
+*DomainsApi* | [**domainsByEmailDefaultPatch**](docs/Api/DomainsApi.md#domainsbyemaildefaultpatch) | **PATCH** /domains/{email}/default | Set Default Sender
+*DomainsApi* | [**domainsGet**](docs/Api/DomainsApi.md#domainsget) | **GET** /domains | List Domains
 *DomainsApi* | [**domainsPost**](docs/Api/DomainsApi.md#domainspost) | **POST** /domains | Add Domain
-*EmailsApi* | [**emailsByMsgidViewGet**](docs/Api/EmailsApi.md#emailsbymsgidviewget) | **GET** /emails/{msgid}/view | View Email
-*EmailsApi* | [**emailsByTransactionidStatusGet**](docs/Api/EmailsApi.md#emailsbytransactionidstatusget) | **GET** /emails/{transactionid}/status | Get Status
-*EmailsApi* | [**emailsMergefilePost**](docs/Api/EmailsApi.md#emailsmergefilepost) | **POST** /emails/mergefile | Send Bulk Emails CSV
-*EmailsApi* | [**emailsPost**](docs/Api/EmailsApi.md#emailspost) | **POST** /emails | Send Bulk Emails
+*EmailsApi* | [**emailsByMessageidViewGet**](docs/Api/EmailsApi.md#emailsbymessageidviewget) | **GET** /emails/{messageId}/view | View Email
+*EmailsApi* | [**emailsByTransactionidStatusGet**](docs/Api/EmailsApi.md#emailsbytransactionidstatusget) | **GET** /emails/{transactionId}/status | Get Send Status
+*EmailsApi* | [**emailsMerge-filePost**](docs/Api/EmailsApi.md#emailsmerge-filepost) | **POST** /emails/merge-file | Send Email To A CSV File
+*EmailsApi* | [**emailsPost**](docs/Api/EmailsApi.md#emailspost) | **POST** /emails | Send Bulk Email
 *EmailsApi* | [**emailsTransactionalPost**](docs/Api/EmailsApi.md#emailstransactionalpost) | **POST** /emails/transactional | Send Transactional Email
-*EventsApi* | [**eventsByTransactionidGet**](docs/Api/EventsApi.md#eventsbytransactionidget) | **GET** /events/{transactionid} | Load Email Events
+*EmailsApi* | [**emailsTransactionalWith-attachmentsPost**](docs/Api/EmailsApi.md#emailstransactionalwith-attachmentspost) | **POST** /emails/transactional/with-attachments | Send Transactional Email With Attachments
+*EmailsApi* | [**emailsWith-attachmentsPost**](docs/Api/EmailsApi.md#emailswith-attachmentspost) | **POST** /emails/with-attachments | Send Bulk Email With Attachments
+*EventsApi* | [**eventsByTransactionidGet**](docs/Api/EventsApi.md#eventsbytransactionidget) | **GET** /events/{transactionId} | List Transaction Events
 *EventsApi* | [**eventsChannelsByNameExportPost**](docs/Api/EventsApi.md#eventschannelsbynameexportpost) | **POST** /events/channels/{name}/export | Export Channel Events
-*EventsApi* | [**eventsChannelsByNameGet**](docs/Api/EventsApi.md#eventschannelsbynameget) | **GET** /events/channels/{name} | Load Channel Events
-*EventsApi* | [**eventsChannelsExportByIdStatusGet**](docs/Api/EventsApi.md#eventschannelsexportbyidstatusget) | **GET** /events/channels/export/{id}/status | Check Channel Export Status
-*EventsApi* | [**eventsExportByIdStatusGet**](docs/Api/EventsApi.md#eventsexportbyidstatusget) | **GET** /events/export/{id}/status | Check Export Status
+*EventsApi* | [**eventsChannelsByNameGet**](docs/Api/EventsApi.md#eventschannelsbynameget) | **GET** /events/channels/{name} | List Channel Events
+*EventsApi* | [**eventsChannelsExportByIdStatusGet**](docs/Api/EventsApi.md#eventschannelsexportbyidstatusget) | **GET** /events/channels/export/{id}/status | Get Channel Event Export Status
+*EventsApi* | [**eventsExportByIdStatusGet**](docs/Api/EventsApi.md#eventsexportbyidstatusget) | **GET** /events/export/{id}/status | Get Event Export Status
 *EventsApi* | [**eventsExportPost**](docs/Api/EventsApi.md#eventsexportpost) | **POST** /events/export | Export Events
-*EventsApi* | [**eventsGet**](docs/Api/EventsApi.md#eventsget) | **GET** /events | Load Events
+*EventsApi* | [**eventsGet**](docs/Api/EventsApi.md#eventsget) | **GET** /events | List Events
+*EventsApi* | [**eventsMessagesByMsgidGet**](docs/Api/EventsApi.md#eventsmessagesbymsgidget) | **GET** /events/messages/{msgid} | Load Message Event History
 *FilesApi* | [**filesByNameDelete**](docs/Api/FilesApi.md#filesbynamedelete) | **DELETE** /files/{name} | Delete File
 *FilesApi* | [**filesByNameGet**](docs/Api/FilesApi.md#filesbynameget) | **GET** /files/{name} | Download File
 *FilesApi* | [**filesByNameInfoGet**](docs/Api/FilesApi.md#filesbynameinfoget) | **GET** /files/{name}/info | Load File Details
 *FilesApi* | [**filesGet**](docs/Api/FilesApi.md#filesget) | **GET** /files | List Files
 *FilesApi* | [**filesPost**](docs/Api/FilesApi.md#filespost) | **POST** /files | Upload File
-*InboundRouteApi* | [**inboundrouteByIdDelete**](docs/Api/InboundRouteApi.md#inboundroutebyiddelete) | **DELETE** /inboundroute/{id} | Delete Route
-*InboundRouteApi* | [**inboundrouteByIdGet**](docs/Api/InboundRouteApi.md#inboundroutebyidget) | **GET** /inboundroute/{id} | Get Route
-*InboundRouteApi* | [**inboundrouteByIdPut**](docs/Api/InboundRouteApi.md#inboundroutebyidput) | **PUT** /inboundroute/{id} | Update Route
-*InboundRouteApi* | [**inboundrouteGet**](docs/Api/InboundRouteApi.md#inboundrouteget) | **GET** /inboundroute | Get Routes
-*InboundRouteApi* | [**inboundrouteOrderPut**](docs/Api/InboundRouteApi.md#inboundrouteorderput) | **PUT** /inboundroute/order | Update Sorting
-*InboundRouteApi* | [**inboundroutePost**](docs/Api/InboundRouteApi.md#inboundroutepost) | **POST** /inboundroute | Create Route
-*ListsApi* | [**listsByListnameContactsGet**](docs/Api/ListsApi.md#listsbylistnamecontactsget) | **GET** /lists/{listname}/contacts | Load Contacts in List
-*ListsApi* | [**listsByNameContactsPost**](docs/Api/ListsApi.md#listsbynamecontactspost) | **POST** /lists/{name}/contacts | Add Contacts to List
-*ListsApi* | [**listsByNameContactsRemovePost**](docs/Api/ListsApi.md#listsbynamecontactsremovepost) | **POST** /lists/{name}/contacts/remove | Remove Contacts from List
-*ListsApi* | [**listsByNameDelete**](docs/Api/ListsApi.md#listsbynamedelete) | **DELETE** /lists/{name} | Delete List
-*ListsApi* | [**listsByNameGet**](docs/Api/ListsApi.md#listsbynameget) | **GET** /lists/{name} | Load List
-*ListsApi* | [**listsByNamePut**](docs/Api/ListsApi.md#listsbynameput) | **PUT** /lists/{name} | Update List
-*ListsApi* | [**listsGet**](docs/Api/ListsApi.md#listsget) | **GET** /lists | Load Lists
+*InboundRoutesApi* | [**inboundroutesByRouteidDelete**](docs/Api/InboundRoutesApi.md#inboundroutesbyrouteiddelete) | **DELETE** /inbound-routes/{routeId} | Delete Inbound Route
+*InboundRoutesApi* | [**inboundroutesByRouteidGet**](docs/Api/InboundRoutesApi.md#inboundroutesbyrouteidget) | **GET** /inbound-routes/{routeId} | Load Inbound Route
+*InboundRoutesApi* | [**inboundroutesByRouteidPatch**](docs/Api/InboundRoutesApi.md#inboundroutesbyrouteidpatch) | **PATCH** /inbound-routes/{routeId} | Update Inbound Route
+*InboundRoutesApi* | [**inboundroutesGet**](docs/Api/InboundRoutesApi.md#inboundroutesget) | **GET** /inbound-routes | List Inbound Routes
+*InboundRoutesApi* | [**inboundroutesOrderPut**](docs/Api/InboundRoutesApi.md#inboundroutesorderput) | **PUT** /inbound-routes/order | Change Inbound Route Order
+*InboundRoutesApi* | [**inboundroutesPost**](docs/Api/InboundRoutesApi.md#inboundroutespost) | **POST** /inbound-routes | Add Inbound Route
+*ListsApi* | [**listsByListnameContactsAllPost**](docs/Api/ListsApi.md#listsbylistnamecontactsallpost) | **POST** /lists/{listName}/contacts/all | Add All Contacts to List
+*ListsApi* | [**listsByListnameContactsBy-rulePost**](docs/Api/ListsApi.md#listsbylistnamecontactsby-rulepost) | **POST** /lists/{listName}/contacts/by-rule | Add Contacts to List by Rule
+*ListsApi* | [**listsByListnameContactsGet**](docs/Api/ListsApi.md#listsbylistnamecontactsget) | **GET** /lists/{listName}/contacts | List Contacts in List
+*ListsApi* | [**listsByListnameContactsPost**](docs/Api/ListsApi.md#listsbylistnamecontactspost) | **POST** /lists/{listName}/contacts | Add Contacts to List
+*ListsApi* | [**listsByListnameContactsRemoveAllPost**](docs/Api/ListsApi.md#listsbylistnamecontactsremoveallpost) | **POST** /lists/{listName}/contacts/remove/all | Remove All Contacts from List
+*ListsApi* | [**listsByListnameContactsRemoveBy-rulePost**](docs/Api/ListsApi.md#listsbylistnamecontactsremoveby-rulepost) | **POST** /lists/{listName}/contacts/remove/by-rule | Remove Contacts from List by Rule
+*ListsApi* | [**listsByListnameContactsRemovePost**](docs/Api/ListsApi.md#listsbylistnamecontactsremovepost) | **POST** /lists/{listName}/contacts/remove | Remove Contacts from List
+*ListsApi* | [**listsByListnameDelete**](docs/Api/ListsApi.md#listsbylistnamedelete) | **DELETE** /lists/{listName} | Delete List
+*ListsApi* | [**listsByListnameGet**](docs/Api/ListsApi.md#listsbylistnameget) | **GET** /lists/{listName} | Get List
+*ListsApi* | [**listsByListnamePatch**](docs/Api/ListsApi.md#listsbylistnamepatch) | **PATCH** /lists/{listName} | Update List
+*ListsApi* | [**listsGet**](docs/Api/ListsApi.md#listsget) | **GET** /lists | List Lists
 *ListsApi* | [**listsPost**](docs/Api/ListsApi.md#listspost) | **POST** /lists | Add List
-*SecurityApi* | [**securityApikeysByNameDelete**](docs/Api/SecurityApi.md#securityapikeysbynamedelete) | **DELETE** /security/apikeys/{name} | Delete ApiKey
-*SecurityApi* | [**securityApikeysByNameGet**](docs/Api/SecurityApi.md#securityapikeysbynameget) | **GET** /security/apikeys/{name} | Load ApiKey
-*SecurityApi* | [**securityApikeysByNamePut**](docs/Api/SecurityApi.md#securityapikeysbynameput) | **PUT** /security/apikeys/{name} | Update ApiKey
-*SecurityApi* | [**securityApikeysGet**](docs/Api/SecurityApi.md#securityapikeysget) | **GET** /security/apikeys | List ApiKeys
-*SecurityApi* | [**securityApikeysPost**](docs/Api/SecurityApi.md#securityapikeyspost) | **POST** /security/apikeys | Add ApiKey
+*SecurityApi* | [**securityApikeysByNameDelete**](docs/Api/SecurityApi.md#securityapikeysbynamedelete) | **DELETE** /security/apikeys/{name} | Delete API Key
+*SecurityApi* | [**securityApikeysByNameGet**](docs/Api/SecurityApi.md#securityapikeysbynameget) | **GET** /security/apikeys/{name} | Load API Key
+*SecurityApi* | [**securityApikeysByNamePatch**](docs/Api/SecurityApi.md#securityapikeysbynamepatch) | **PATCH** /security/apikeys/{name} | Update API Key
+*SecurityApi* | [**securityApikeysGet**](docs/Api/SecurityApi.md#securityapikeysget) | **GET** /security/apikeys | List API Keys
+*SecurityApi* | [**securityApikeysPost**](docs/Api/SecurityApi.md#securityapikeyspost) | **POST** /security/apikeys | Add API Key
 *SecurityApi* | [**securitySmtpByNameDelete**](docs/Api/SecurityApi.md#securitysmtpbynamedelete) | **DELETE** /security/smtp/{name} | Delete SMTP Credential
 *SecurityApi* | [**securitySmtpByNameGet**](docs/Api/SecurityApi.md#securitysmtpbynameget) | **GET** /security/smtp/{name} | Load SMTP Credential
-*SecurityApi* | [**securitySmtpByNamePut**](docs/Api/SecurityApi.md#securitysmtpbynameput) | **PUT** /security/smtp/{name} | Update SMTP Credential
+*SecurityApi* | [**securitySmtpByNamePatch**](docs/Api/SecurityApi.md#securitysmtpbynamepatch) | **PATCH** /security/smtp/{name} | Update SMTP Credential
 *SecurityApi* | [**securitySmtpGet**](docs/Api/SecurityApi.md#securitysmtpget) | **GET** /security/smtp | List SMTP Credentials
 *SecurityApi* | [**securitySmtpPost**](docs/Api/SecurityApi.md#securitysmtppost) | **POST** /security/smtp | Add SMTP Credential
-*SegmentsApi* | [**segmentsByNameDelete**](docs/Api/SegmentsApi.md#segmentsbynamedelete) | **DELETE** /segments/{name} | Delete Segment
-*SegmentsApi* | [**segmentsByNameGet**](docs/Api/SegmentsApi.md#segmentsbynameget) | **GET** /segments/{name} | Load Segment
-*SegmentsApi* | [**segmentsByNamePut**](docs/Api/SegmentsApi.md#segmentsbynameput) | **PUT** /segments/{name} | Update Segment
-*SegmentsApi* | [**segmentsGet**](docs/Api/SegmentsApi.md#segmentsget) | **GET** /segments | Load Segments
+*SegmentsApi* | [**segmentsBySegmentnameDelete**](docs/Api/SegmentsApi.md#segmentsbysegmentnamedelete) | **DELETE** /segments/{segmentName} | Delete Segment
+*SegmentsApi* | [**segmentsBySegmentnameGet**](docs/Api/SegmentsApi.md#segmentsbysegmentnameget) | **GET** /segments/{segmentName} | Get Segment
+*SegmentsApi* | [**segmentsBySegmentnamePatch**](docs/Api/SegmentsApi.md#segmentsbysegmentnamepatch) | **PATCH** /segments/{segmentName} | Update Segment
+*SegmentsApi* | [**segmentsGet**](docs/Api/SegmentsApi.md#segmentsget) | **GET** /segments | List Segments
 *SegmentsApi* | [**segmentsPost**](docs/Api/SegmentsApi.md#segmentspost) | **POST** /segments | Add Segment
-*StatisticsApi* | [**statisticsCampaignsByNameGet**](docs/Api/StatisticsApi.md#statisticscampaignsbynameget) | **GET** /statistics/campaigns/{name} | Load Campaign Stats
-*StatisticsApi* | [**statisticsCampaignsGet**](docs/Api/StatisticsApi.md#statisticscampaignsget) | **GET** /statistics/campaigns | Load Campaigns Stats
-*StatisticsApi* | [**statisticsChannelsByNameGet**](docs/Api/StatisticsApi.md#statisticschannelsbynameget) | **GET** /statistics/channels/{name} | Load Channel Stats
-*StatisticsApi* | [**statisticsChannelsGet**](docs/Api/StatisticsApi.md#statisticschannelsget) | **GET** /statistics/channels | Load Channels Stats
-*StatisticsApi* | [**statisticsGet**](docs/Api/StatisticsApi.md#statisticsget) | **GET** /statistics | Load Statistics
-*SubAccountsApi* | [**subaccountsByEmailApikeyGet**](docs/Api/SubAccountsApi.md#subaccountsbyemailapikeyget) | **GET** /subaccounts/{email}/apikey | Get SubAccount ApiKey
-*SubAccountsApi* | [**subaccountsByEmailCreditsPatch**](docs/Api/SubAccountsApi.md#subaccountsbyemailcreditspatch) | **PATCH** /subaccounts/{email}/credits | Add, Subtract Email Credits
-*SubAccountsApi* | [**subaccountsByEmailDelete**](docs/Api/SubAccountsApi.md#subaccountsbyemaildelete) | **DELETE** /subaccounts/{email} | Delete SubAccount
-*SubAccountsApi* | [**subaccountsByEmailGet**](docs/Api/SubAccountsApi.md#subaccountsbyemailget) | **GET** /subaccounts/{email} | Load SubAccount
-*SubAccountsApi* | [**subaccountsByEmailSettingsEmailPut**](docs/Api/SubAccountsApi.md#subaccountsbyemailsettingsemailput) | **PUT** /subaccounts/{email}/settings/email | Update SubAccount Email Settings
-*SubAccountsApi* | [**subaccountsGet**](docs/Api/SubAccountsApi.md#subaccountsget) | **GET** /subaccounts | Load SubAccounts
-*SubAccountsApi* | [**subaccountsPost**](docs/Api/SubAccountsApi.md#subaccountspost) | **POST** /subaccounts | Add SubAccount
-*SuppressionsApi* | [**suppressionsBouncesGet**](docs/Api/SuppressionsApi.md#suppressionsbouncesget) | **GET** /suppressions/bounces | Get Bounce List
-*SuppressionsApi* | [**suppressionsBouncesImportPost**](docs/Api/SuppressionsApi.md#suppressionsbouncesimportpost) | **POST** /suppressions/bounces/import | Add Bounces Async
-*SuppressionsApi* | [**suppressionsBouncesPost**](docs/Api/SuppressionsApi.md#suppressionsbouncespost) | **POST** /suppressions/bounces | Add Bounces
+*StatisticsApi* | [**statisticsCampaignsByNameGet**](docs/Api/StatisticsApi.md#statisticscampaignsbynameget) | **GET** /statistics/campaigns/{name} | Load Campaign Statistics
+*StatisticsApi* | [**statisticsCampaignsGet**](docs/Api/StatisticsApi.md#statisticscampaignsget) | **GET** /statistics/campaigns | List Campaign Statistics
+*StatisticsApi* | [**statisticsChannelsByNameGet**](docs/Api/StatisticsApi.md#statisticschannelsbynameget) | **GET** /statistics/channels/{name} | Load Channel Statistics
+*StatisticsApi* | [**statisticsChannelsGet**](docs/Api/StatisticsApi.md#statisticschannelsget) | **GET** /statistics/channels | List Channel Statistics
+*StatisticsApi* | [**statisticsGet**](docs/Api/StatisticsApi.md#statisticsget) | **GET** /statistics | Load Account Statistics
+*SubAccountsApi* | [**subaccountsByEmailCreditsPatch**](docs/Api/SubAccountsApi.md#subaccountsbyemailcreditspatch) | **PATCH** /subaccounts/{email}/credits | Change Subaccount Credits
+*SubAccountsApi* | [**subaccountsByEmailDelete**](docs/Api/SubAccountsApi.md#subaccountsbyemaildelete) | **DELETE** /subaccounts/{email} | Request Subaccount Deletion
+*SubAccountsApi* | [**subaccountsByEmailGet**](docs/Api/SubAccountsApi.md#subaccountsbyemailget) | **GET** /subaccounts/{email} | Load Subaccount
+*SubAccountsApi* | [**subaccountsByEmailSettingsEmailPatch**](docs/Api/SubAccountsApi.md#subaccountsbyemailsettingsemailpatch) | **PATCH** /subaccounts/{email}/settings/email | Update Subaccount Email Settings
+*SubAccountsApi* | [**subaccountsGet**](docs/Api/SubAccountsApi.md#subaccountsget) | **GET** /subaccounts | List Subaccounts
+*SubAccountsApi* | [**subaccountsPost**](docs/Api/SubAccountsApi.md#subaccountspost) | **POST** /subaccounts | Add Subaccount
+*SuppressionsApi* | [**suppressionsBouncesGet**](docs/Api/SuppressionsApi.md#suppressionsbouncesget) | **GET** /suppressions/bounces | List Bounced Suppressions
+*SuppressionsApi* | [**suppressionsBouncesImportPost**](docs/Api/SuppressionsApi.md#suppressionsbouncesimportpost) | **POST** /suppressions/bounces/import | Import Bounced Suppressions
+*SuppressionsApi* | [**suppressionsBouncesPost**](docs/Api/SuppressionsApi.md#suppressionsbouncespost) | **POST** /suppressions/bounces | Add Bounced Suppressions
 *SuppressionsApi* | [**suppressionsByEmailDelete**](docs/Api/SuppressionsApi.md#suppressionsbyemaildelete) | **DELETE** /suppressions/{email} | Delete Suppression
 *SuppressionsApi* | [**suppressionsByEmailGet**](docs/Api/SuppressionsApi.md#suppressionsbyemailget) | **GET** /suppressions/{email} | Get Suppression
-*SuppressionsApi* | [**suppressionsComplaintsGet**](docs/Api/SuppressionsApi.md#suppressionscomplaintsget) | **GET** /suppressions/complaints | Get Complaints List
-*SuppressionsApi* | [**suppressionsComplaintsImportPost**](docs/Api/SuppressionsApi.md#suppressionscomplaintsimportpost) | **POST** /suppressions/complaints/import | Add Complaints Async
-*SuppressionsApi* | [**suppressionsComplaintsPost**](docs/Api/SuppressionsApi.md#suppressionscomplaintspost) | **POST** /suppressions/complaints | Add Complaints
-*SuppressionsApi* | [**suppressionsGet**](docs/Api/SuppressionsApi.md#suppressionsget) | **GET** /suppressions | Get Suppressions
-*SuppressionsApi* | [**suppressionsUnsubscribesGet**](docs/Api/SuppressionsApi.md#suppressionsunsubscribesget) | **GET** /suppressions/unsubscribes | Get Unsubscribes List
-*SuppressionsApi* | [**suppressionsUnsubscribesImportPost**](docs/Api/SuppressionsApi.md#suppressionsunsubscribesimportpost) | **POST** /suppressions/unsubscribes/import | Add Unsubscribes Async
-*SuppressionsApi* | [**suppressionsUnsubscribesPost**](docs/Api/SuppressionsApi.md#suppressionsunsubscribespost) | **POST** /suppressions/unsubscribes | Add Unsubscribes
-*TemplatesApi* | [**templatesByNameDelete**](docs/Api/TemplatesApi.md#templatesbynamedelete) | **DELETE** /templates/{name} | Delete Template
-*TemplatesApi* | [**templatesByNameGet**](docs/Api/TemplatesApi.md#templatesbynameget) | **GET** /templates/{name} | Load Template
-*TemplatesApi* | [**templatesByNamePut**](docs/Api/TemplatesApi.md#templatesbynameput) | **PUT** /templates/{name} | Update Template
-*TemplatesApi* | [**templatesGet**](docs/Api/TemplatesApi.md#templatesget) | **GET** /templates | Load Templates
+*SuppressionsApi* | [**suppressionsComplaintsGet**](docs/Api/SuppressionsApi.md#suppressionscomplaintsget) | **GET** /suppressions/complaints | List Complaint Suppressions
+*SuppressionsApi* | [**suppressionsComplaintsImportPost**](docs/Api/SuppressionsApi.md#suppressionscomplaintsimportpost) | **POST** /suppressions/complaints/import | Import Complaint Suppressions
+*SuppressionsApi* | [**suppressionsComplaintsPost**](docs/Api/SuppressionsApi.md#suppressionscomplaintspost) | **POST** /suppressions/complaints | Add Complaint Suppressions
+*SuppressionsApi* | [**suppressionsGet**](docs/Api/SuppressionsApi.md#suppressionsget) | **GET** /suppressions | List Suppressions
+*SuppressionsApi* | [**suppressionsPost**](docs/Api/SuppressionsApi.md#suppressionspost) | **POST** /suppressions | Add Suppressions
+*SuppressionsApi* | [**suppressionsUnsubscribesGet**](docs/Api/SuppressionsApi.md#suppressionsunsubscribesget) | **GET** /suppressions/unsubscribes | List Unsubscribed Suppressions
+*SuppressionsApi* | [**suppressionsUnsubscribesImportPost**](docs/Api/SuppressionsApi.md#suppressionsunsubscribesimportpost) | **POST** /suppressions/unsubscribes/import | Import Unsubscribed Suppressions
+*SuppressionsApi* | [**suppressionsUnsubscribesPost**](docs/Api/SuppressionsApi.md#suppressionsunsubscribespost) | **POST** /suppressions/unsubscribes | Add Unsubscribed Suppressions
+*TemplatesApi* | [**templatesByTemplatenameDelete**](docs/Api/TemplatesApi.md#templatesbytemplatenamedelete) | **DELETE** /templates/{templateName} | Delete Template
+*TemplatesApi* | [**templatesByTemplatenameGet**](docs/Api/TemplatesApi.md#templatesbytemplatenameget) | **GET** /templates/{templateName} | Get Template
+*TemplatesApi* | [**templatesByTemplatenamePut**](docs/Api/TemplatesApi.md#templatesbytemplatenameput) | **PUT** /templates/{templateName} | Update Template
+*TemplatesApi* | [**templatesCategoriesListGet**](docs/Api/TemplatesApi.md#templatescategorieslistget) | **GET** /templates/categories/list | List Templates by Category
+*TemplatesApi* | [**templatesGet**](docs/Api/TemplatesApi.md#templatesget) | **GET** /templates | List Templates
 *TemplatesApi* | [**templatesPost**](docs/Api/TemplatesApi.md#templatespost) | **POST** /templates | Add Template
-*VerificationsApi* | [**verificationsByEmailDelete**](docs/Api/VerificationsApi.md#verificationsbyemaildelete) | **DELETE** /verifications/{email} | Delete Email Verification Result
-*VerificationsApi* | [**verificationsByEmailGet**](docs/Api/VerificationsApi.md#verificationsbyemailget) | **GET** /verifications/{email} | Get Email Verification Result
+*VerificationsApi* | [**verificationsByEmailDelete**](docs/Api/VerificationsApi.md#verificationsbyemaildelete) | **DELETE** /verifications/{email} | Delete Email Verification
+*VerificationsApi* | [**verificationsByEmailGet**](docs/Api/VerificationsApi.md#verificationsbyemailget) | **GET** /verifications/{email} | Get Email Verification
 *VerificationsApi* | [**verificationsByEmailPost**](docs/Api/VerificationsApi.md#verificationsbyemailpost) | **POST** /verifications/{email} | Verify Email
-*VerificationsApi* | [**verificationsFilesByIdDelete**](docs/Api/VerificationsApi.md#verificationsfilesbyiddelete) | **DELETE** /verifications/files/{id} | Delete File Verification Result
-*VerificationsApi* | [**verificationsFilesByIdResultDownloadGet**](docs/Api/VerificationsApi.md#verificationsfilesbyidresultdownloadget) | **GET** /verifications/files/{id}/result/download | Download File Verification Result
-*VerificationsApi* | [**verificationsFilesByIdResultGet**](docs/Api/VerificationsApi.md#verificationsfilesbyidresultget) | **GET** /verifications/files/{id}/result | Get Detailed File Verification Result
-*VerificationsApi* | [**verificationsFilesByIdVerificationPost**](docs/Api/VerificationsApi.md#verificationsfilesbyidverificationpost) | **POST** /verifications/files/{id}/verification | Start verification
-*VerificationsApi* | [**verificationsFilesPost**](docs/Api/VerificationsApi.md#verificationsfilespost) | **POST** /verifications/files | Upload File with Emails
-*VerificationsApi* | [**verificationsFilesResultGet**](docs/Api/VerificationsApi.md#verificationsfilesresultget) | **GET** /verifications/files/result | Get Files Verification Results
-*VerificationsApi* | [**verificationsGet**](docs/Api/VerificationsApi.md#verificationsget) | **GET** /verifications | Get Emails Verification Results
-*WebhookApi* | [**webhookByPublicidDelete**](docs/Api/WebhookApi.md#webhookbypubliciddelete) | **DELETE** /webhook/{publicid} | Delete Webhook
-*WebhookApi* | [**webhookByPublicidGet**](docs/Api/WebhookApi.md#webhookbypublicidget) | **GET** /webhook/{publicid} | Load Webhook
-*WebhookApi* | [**webhookByPublicidPut**](docs/Api/WebhookApi.md#webhookbypublicidput) | **PUT** /webhook/{publicid} | Update Webhook
-*WebhookApi* | [**webhookByPublicidSecretRotatePost**](docs/Api/WebhookApi.md#webhookbypublicidsecretrotatepost) | **POST** /webhook/{publicid}/secret/rotate | Rotate Webhook Secret
-*WebhookApi* | [**webhookGet**](docs/Api/WebhookApi.md#webhookget) | **GET** /webhook | Load Webhooks
-*WebhookApi* | [**webhookPost**](docs/Api/WebhookApi.md#webhookpost) | **POST** /webhook | Add Webhook
+*VerificationsApi* | [**verificationsFilesByIdDelete**](docs/Api/VerificationsApi.md#verificationsfilesbyiddelete) | **DELETE** /verifications/files/{id} | Delete Verification File
+*VerificationsApi* | [**verificationsFilesByIdDownloadGet**](docs/Api/VerificationsApi.md#verificationsfilesbyiddownloadget) | **GET** /verifications/files/{id}/download | Get Verification File Download
+*VerificationsApi* | [**verificationsFilesByIdGet**](docs/Api/VerificationsApi.md#verificationsfilesbyidget) | **GET** /verifications/files/{id} | Get Verification File
+*VerificationsApi* | [**verificationsFilesByIdResultsGet**](docs/Api/VerificationsApi.md#verificationsfilesbyidresultsget) | **GET** /verifications/files/{id}/results | List Verification File Results
+*VerificationsApi* | [**verificationsFilesByIdStartPost**](docs/Api/VerificationsApi.md#verificationsfilesbyidstartpost) | **POST** /verifications/files/{id}/start | Start Verification File
+*VerificationsApi* | [**verificationsFilesGet**](docs/Api/VerificationsApi.md#verificationsfilesget) | **GET** /verifications/files | List Verification Files
+*VerificationsApi* | [**verificationsFilesPost**](docs/Api/VerificationsApi.md#verificationsfilespost) | **POST** /verifications/files | Upload Verification File
+*VerificationsApi* | [**verificationsGet**](docs/Api/VerificationsApi.md#verificationsget) | **GET** /verifications | List Email Verifications
+*WebhooksApi* | [**webhooksByWebhookidDelete**](docs/Api/WebhooksApi.md#webhooksbywebhookiddelete) | **DELETE** /webhooks/{webhookId} | Delete Webhook
+*WebhooksApi* | [**webhooksByWebhookidGet**](docs/Api/WebhooksApi.md#webhooksbywebhookidget) | **GET** /webhooks/{webhookId} | Load Webhook
+*WebhooksApi* | [**webhooksByWebhookidPatch**](docs/Api/WebhooksApi.md#webhooksbywebhookidpatch) | **PATCH** /webhooks/{webhookId} | Update Webhook
+*WebhooksApi* | [**webhooksByWebhookidSecretRotatePost**](docs/Api/WebhooksApi.md#webhooksbywebhookidsecretrotatepost) | **POST** /webhooks/{webhookId}/secret/rotate | Rotate Webhook Signing Secret
+*WebhooksApi* | [**webhooksGet**](docs/Api/WebhooksApi.md#webhooksget) | **GET** /webhooks | List Webhooks
+*WebhooksApi* | [**webhooksPost**](docs/Api/WebhooksApi.md#webhookspost) | **POST** /webhooks | Add Webhook
 
 </details>
 <!-- END GENERATED:api-reference -->
@@ -459,116 +474,229 @@ Class | Method | HTTP request | Description
 
 <!-- BEGIN GENERATED:models -->
 <details>
-<summary><strong>Show all 108 models</strong></summary>
+<summary><strong>Show all 221 models</strong></summary>
 
 - [AccessLevel](docs/Model/AccessLevel.md)
-- [Account](docs/Model/Account.md)
-- [AccountStatusEnum](docs/Model/AccountStatusEnum.md)
-- [AccountSummary](docs/Model/AccountSummary.md)
-- [ApiKey](docs/Model/ApiKey.md)
-- [ApiKeyPayload](docs/Model/ApiKeyPayload.md)
-- [BillingDetails](docs/Model/BillingDetails.md)
-- [BodyContentType](docs/Model/BodyContentType.md)
-- [BodyPart](docs/Model/BodyPart.md)
-- [BrandingDetails](docs/Model/BrandingDetails.md)
-- [Campaign](docs/Model/Campaign.md)
+- [Api5Actor](docs/Model/Api5Actor.md)
+- [Api5AgentNote](docs/Model/Api5AgentNote.md)
+- [Api5Blocker](docs/Model/Api5Blocker.md)
+- [Api5DnsRecord](docs/Model/Api5DnsRecord.md)
+- [Api5Envelope](docs/Model/Api5Envelope.md)
+- [Api5Meta](docs/Model/Api5Meta.md)
+- [Api5NextStep](docs/Model/Api5NextStep.md)
+- [Api5Operation](docs/Model/Api5Operation.md)
+- [Api5Page](docs/Model/Api5Page.md)
+- [Api5Poll](docs/Model/Api5Poll.md)
+- [Api5Problem](docs/Model/Api5Problem.md)
+- [Api5RequestBody](docs/Model/Api5RequestBody.md)
+- [Api5RequestPart](docs/Model/Api5RequestPart.md)
+- [Api5State](docs/Model/Api5State.md)
+- [ApiKeyChanges](docs/Model/ApiKeyChanges.md)
+- [ApiKeyDetails](docs/Model/ApiKeyDetails.md)
+- [ApiKeyDetailsApi5Envelope](docs/Model/ApiKeyDetailsApi5Envelope.md)
+- [ApiKeyDetailsListApi5Envelope](docs/Model/ApiKeyDetailsListApi5Envelope.md)
+- [ApiKeyPreset](docs/Model/ApiKeyPreset.md)
+- [ApiKeyToAdd](docs/Model/ApiKeyToAdd.md)
+- [BulkEmail](docs/Model/BulkEmail.md)
+- [BulkEmailRecipient](docs/Model/BulkEmailRecipient.md)
+- [CampaignContent](docs/Model/CampaignContent.md)
+- [CampaignDeliveryOptimization](docs/Model/CampaignDeliveryOptimization.md)
+- [CampaignDetails](docs/Model/CampaignDetails.md)
+- [CampaignDetailsApi5Envelope](docs/Model/CampaignDetailsApi5Envelope.md)
+- [CampaignDetailsListApi5Envelope](docs/Model/CampaignDetailsListApi5Envelope.md)
 - [CampaignOptions](docs/Model/CampaignOptions.md)
-- [CampaignRecipient](docs/Model/CampaignRecipient.md)
+- [CampaignRecipients](docs/Model/CampaignRecipients.md)
+- [CampaignSplitOptimization](docs/Model/CampaignSplitOptimization.md)
+- [CampaignSplitOptions](docs/Model/CampaignSplitOptions.md)
 - [CampaignStatus](docs/Model/CampaignStatus.md)
-- [CampaignTemplate](docs/Model/CampaignTemplate.md)
-- [CertificateValidationStatus](docs/Model/CertificateValidationStatus.md)
-- [ChannelLogStatusSummary](docs/Model/ChannelLogStatusSummary.md)
-- [CompressionFormat](docs/Model/CompressionFormat.md)
-- [ConsentData](docs/Model/ConsentData.md)
+- [CampaignToSave](docs/Model/CampaignToSave.md)
+- [CampaignUtm](docs/Model/CampaignUtm.md)
+- [ChannelStatisticsSummary](docs/Model/ChannelStatisticsSummary.md)
+- [ChannelStatisticsSummaryApi5Envelope](docs/Model/ChannelStatisticsSummaryApi5Envelope.md)
+- [ChannelStatisticsSummaryListApi5Envelope](docs/Model/ChannelStatisticsSummaryListApi5Envelope.md)
 - [ConsentTracking](docs/Model/ConsentTracking.md)
-- [Contact](docs/Model/Contact.md)
 - [ContactActivity](docs/Model/ContactActivity.md)
-- [ContactPayload](docs/Model/ContactPayload.md)
+- [ContactAddOutcome](docs/Model/ContactAddOutcome.md)
+- [ContactAddition](docs/Model/ContactAddition.md)
+- [ContactAdditions](docs/Model/ContactAdditions.md)
+- [ContactAdditionsApi5Envelope](docs/Model/ContactAdditionsApi5Envelope.md)
+- [ContactChanges](docs/Model/ContactChanges.md)
+- [ContactConsent](docs/Model/ContactConsent.md)
+- [ContactCustomField](docs/Model/ContactCustomField.md)
+- [ContactDeleteOutcome](docs/Model/ContactDeleteOutcome.md)
+- [ContactDeletion](docs/Model/ContactDeletion.md)
+- [ContactDeletions](docs/Model/ContactDeletions.md)
+- [ContactDeletionsApi5Envelope](docs/Model/ContactDeletionsApi5Envelope.md)
+- [ContactDetails](docs/Model/ContactDetails.md)
+- [ContactDetailsApi5Envelope](docs/Model/ContactDetailsApi5Envelope.md)
+- [ContactDetailsListApi5Envelope](docs/Model/ContactDetailsListApi5Envelope.md)
+- [ContactExport](docs/Model/ContactExport.md)
+- [ContactExportApi5Envelope](docs/Model/ContactExportApi5Envelope.md)
+- [ContactExportCompressionFormat](docs/Model/ContactExportCompressionFormat.md)
+- [ContactExportFileFormat](docs/Model/ContactExportFileFormat.md)
+- [ContactExportStatus](docs/Model/ContactExportStatus.md)
+- [ContactExportStatusApi5Envelope](docs/Model/ContactExportStatusApi5Envelope.md)
+- [ContactHistoryEvent](docs/Model/ContactHistoryEvent.md)
+- [ContactHistoryEventListApi5Envelope](docs/Model/ContactHistoryEventListApi5Envelope.md)
+- [ContactHistoryEventType](docs/Model/ContactHistoryEventType.md)
+- [ContactImport](docs/Model/ContactImport.md)
+- [ContactImportApi5Envelope](docs/Model/ContactImportApi5Envelope.md)
+- [ContactImportFromUrl](docs/Model/ContactImportFromUrl.md)
+- [ContactSelectionByEmails](docs/Model/ContactSelectionByEmails.md)
+- [ContactSelectionByRule](docs/Model/ContactSelectionByRule.md)
 - [ContactSource](docs/Model/ContactSource.md)
 - [ContactStatus](docs/Model/ContactStatus.md)
-- [ContactUpdatePayload](docs/Model/ContactUpdatePayload.md)
-- [ContactsList](docs/Model/ContactsList.md)
-- [DKIMRecord](docs/Model/DKIMRecord.md)
-- [DeliveryOptimizationType](docs/Model/DeliveryOptimizationType.md)
-- [DomainData](docs/Model/DomainData.md)
-- [DomainDetail](docs/Model/DomainDetail.md)
-- [DomainOwner](docs/Model/DomainOwner.md)
-- [DomainPayload](docs/Model/DomainPayload.md)
-- [DomainUpdatePayload](docs/Model/DomainUpdatePayload.md)
+- [ContactToAdd](docs/Model/ContactToAdd.md)
+- [ContactsDeleted](docs/Model/ContactsDeleted.md)
+- [ContactsDeletedApi5Envelope](docs/Model/ContactsDeletedApi5Envelope.md)
+- [ContactsToAdd](docs/Model/ContactsToAdd.md)
+- [CreditChange](docs/Model/CreditChange.md)
+- [DomainBounces](docs/Model/DomainBounces.md)
+- [DomainCertificate](docs/Model/DomainCertificate.md)
+- [DomainCertificateStatus](docs/Model/DomainCertificateStatus.md)
+- [DomainDetails](docs/Model/DomainDetails.md)
+- [DomainDetailsApi5Envelope](docs/Model/DomainDetailsApi5Envelope.md)
+- [DomainDetailsListApi5Envelope](docs/Model/DomainDetailsListApi5Envelope.md)
+- [DomainDkimRecord](docs/Model/DomainDkimRecord.md)
+- [DomainDkimRecordApi5Envelope](docs/Model/DomainDkimRecordApi5Envelope.md)
+- [DomainDnsChecks](docs/Model/DomainDnsChecks.md)
+- [DomainRestriction](docs/Model/DomainRestriction.md)
+- [DomainRestrictionApi5Envelope](docs/Model/DomainRestrictionApi5Envelope.md)
+- [DomainToAdd](docs/Model/DomainToAdd.md)
+- [DomainToUpdate](docs/Model/DomainToUpdate.md)
+- [DomainTracking](docs/Model/DomainTracking.md)
+- [DomainTrackingStatus](docs/Model/DomainTrackingStatus.md)
+- [DomainTrackingType](docs/Model/DomainTrackingType.md)
+- [EmailBodyPart](docs/Model/EmailBodyPart.md)
+- [EmailBodyType](docs/Model/EmailBodyType.md)
 - [EmailContent](docs/Model/EmailContent.md)
-- [EmailData](docs/Model/EmailData.md)
-- [EmailJobFailedStatus](docs/Model/EmailJobFailedStatus.md)
-- [EmailJobStatus](docs/Model/EmailJobStatus.md)
-- [EmailMessageData](docs/Model/EmailMessageData.md)
-- [EmailPredictedValidationStatus](docs/Model/EmailPredictedValidationStatus.md)
-- [EmailRecipient](docs/Model/EmailRecipient.md)
-- [EmailSend](docs/Model/EmailSend.md)
-- [EmailStatus](docs/Model/EmailStatus.md)
-- [EmailTransactionalMessageData](docs/Model/EmailTransactionalMessageData.md)
-- [EmailValidationResult](docs/Model/EmailValidationResult.md)
-- [EmailValidationStatus](docs/Model/EmailValidationStatus.md)
-- [EmailView](docs/Model/EmailView.md)
-- [EmailsPayload](docs/Model/EmailsPayload.md)
-- [EncodingType](docs/Model/EncodingType.md)
+- [EmailEncoding](docs/Model/EmailEncoding.md)
+- [EmailFailureReason](docs/Model/EmailFailureReason.md)
+- [EmailHeader](docs/Model/EmailHeader.md)
+- [EmailMergeField](docs/Model/EmailMergeField.md)
+- [EmailMessage](docs/Model/EmailMessage.md)
+- [EmailMessageApi5Envelope](docs/Model/EmailMessageApi5Envelope.md)
+- [EmailMessageAttachment](docs/Model/EmailMessageAttachment.md)
+- [EmailMessageStatus](docs/Model/EmailMessageStatus.md)
+- [EmailOptions](docs/Model/EmailOptions.md)
+- [EmailPredictedVerificationStatus](docs/Model/EmailPredictedVerificationStatus.md)
+- [EmailRecipientFailure](docs/Model/EmailRecipientFailure.md)
+- [EmailSendResult](docs/Model/EmailSendResult.md)
+- [EmailSendResultApi5Envelope](docs/Model/EmailSendResultApi5Envelope.md)
+- [EmailSettings](docs/Model/EmailSettings.md)
+- [EmailSettingsChanges](docs/Model/EmailSettingsChanges.md)
+- [EmailTransactionProgress](docs/Model/EmailTransactionProgress.md)
+- [EmailTransactionRecipients](docs/Model/EmailTransactionRecipients.md)
+- [EmailTransactionStatus](docs/Model/EmailTransactionStatus.md)
+- [EmailTransactionStatusApi5Envelope](docs/Model/EmailTransactionStatusApi5Envelope.md)
+- [EmailUtm](docs/Model/EmailUtm.md)
+- [EmailVerification](docs/Model/EmailVerification.md)
+- [EmailVerificationApi5Envelope](docs/Model/EmailVerificationApi5Envelope.md)
+- [EmailVerificationListApi5Envelope](docs/Model/EmailVerificationListApi5Envelope.md)
+- [EmailVerificationStatus](docs/Model/EmailVerificationStatus.md)
+- [EmailsToSuppress](docs/Model/EmailsToSuppress.md)
+- [EventDetails](docs/Model/EventDetails.md)
+- [EventDetailsListApi5Envelope](docs/Model/EventDetailsListApi5Envelope.md)
+- [EventExport](docs/Model/EventExport.md)
+- [EventExportApi5Envelope](docs/Model/EventExportApi5Envelope.md)
+- [EventExportCompressionFormat](docs/Model/EventExportCompressionFormat.md)
+- [EventExportFileFormat](docs/Model/EventExportFileFormat.md)
+- [EventExportStatus](docs/Model/EventExportStatus.md)
+- [EventExportStatusApi5Envelope](docs/Model/EventExportStatusApi5Envelope.md)
+- [EventHorizon](docs/Model/EventHorizon.md)
+- [EventMessageCategory](docs/Model/EventMessageCategory.md)
+- [EventOrderBy](docs/Model/EventOrderBy.md)
 - [EventType](docs/Model/EventType.md)
-- [EventsOrderBy](docs/Model/EventsOrderBy.md)
-- [ExportFileFormats](docs/Model/ExportFileFormats.md)
-- [ExportLink](docs/Model/ExportLink.md)
-- [ExportStatus](docs/Model/ExportStatus.md)
-- [FeatureDetails](docs/Model/FeatureDetails.md)
-- [FileInfo](docs/Model/FileInfo.md)
-- [FilePayload](docs/Model/FilePayload.md)
-- [FileUploadResult](docs/Model/FileUploadResult.md)
-- [IdentityDetails](docs/Model/IdentityDetails.md)
-- [InboundPayload](docs/Model/InboundPayload.md)
-- [InboundRoute](docs/Model/InboundRoute.md)
-- [InboundRouteActionType](docs/Model/InboundRouteActionType.md)
-- [InboundRouteFilterType](docs/Model/InboundRouteFilterType.md)
-- [ListPayload](docs/Model/ListPayload.md)
-- [ListUpdatePayload](docs/Model/ListUpdatePayload.md)
-- [LogJobStatus](docs/Model/LogJobStatus.md)
-- [LogStatusSummary](docs/Model/LogStatusSummary.md)
-- [MergeEmailPayload](docs/Model/MergeEmailPayload.md)
-- [MessageAttachment](docs/Model/MessageAttachment.md)
-- [MessageCategory](docs/Model/MessageCategory.md)
-- [MessageCategoryEnum](docs/Model/MessageCategoryEnum.md)
+- [InboundAction](docs/Model/InboundAction.md)
+- [InboundFilterType](docs/Model/InboundFilterType.md)
+- [InboundRouteChanges](docs/Model/InboundRouteChanges.md)
+- [InboundRouteDetails](docs/Model/InboundRouteDetails.md)
+- [InboundRouteDetailsApi5Envelope](docs/Model/InboundRouteDetailsApi5Envelope.md)
+- [InboundRouteDetailsListApi5Envelope](docs/Model/InboundRouteDetailsListApi5Envelope.md)
+- [InboundRouteOrder](docs/Model/InboundRouteOrder.md)
+- [InboundRouteToAdd](docs/Model/InboundRouteToAdd.md)
+- [ListChanges](docs/Model/ListChanges.md)
+- [ListContactChange](docs/Model/ListContactChange.md)
+- [ListContactChanges](docs/Model/ListContactChanges.md)
+- [ListContactChangesApi5Envelope](docs/Model/ListContactChangesApi5Envelope.md)
+- [ListContactEmails](docs/Model/ListContactEmails.md)
+- [ListContactOutcome](docs/Model/ListContactOutcome.md)
+- [ListContactRule](docs/Model/ListContactRule.md)
+- [ListDetails](docs/Model/ListDetails.md)
+- [ListDetailsApi5Envelope](docs/Model/ListDetailsApi5Envelope.md)
+- [ListDetailsListApi5Envelope](docs/Model/ListDetailsListApi5Envelope.md)
+- [ListToAdd](docs/Model/ListToAdd.md)
+- [ListedTemplateScope](docs/Model/ListedTemplateScope.md)
+- [MergeFileEmail](docs/Model/MergeFileEmail.md)
+- [MessageEvent](docs/Model/MessageEvent.md)
+- [MessageEventHistory](docs/Model/MessageEventHistory.md)
+- [MessageEventHistoryApi5Envelope](docs/Model/MessageEventHistoryApi5Envelope.md)
 - [NewApiKey](docs/Model/NewApiKey.md)
-- [NewSmtpCredentials](docs/Model/NewSmtpCredentials.md)
-- [Options](docs/Model/Options.md)
-- [ProfileDetails](docs/Model/ProfileDetails.md)
-- [RecipientEvent](docs/Model/RecipientEvent.md)
-- [Segment](docs/Model/Segment.md)
-- [SegmentPayload](docs/Model/SegmentPayload.md)
-- [SendingDetails](docs/Model/SendingDetails.md)
-- [SmtpCredentials](docs/Model/SmtpCredentials.md)
-- [SmtpCredentialsPayload](docs/Model/SmtpCredentialsPayload.md)
-- [SortOrderItem](docs/Model/SortOrderItem.md)
-- [SplitOptimizationType](docs/Model/SplitOptimizationType.md)
-- [SplitOptions](docs/Model/SplitOptions.md)
-- [SubAccountInfo](docs/Model/SubAccountInfo.md)
-- [SubaccountEmailCreditsPayload](docs/Model/SubaccountEmailCreditsPayload.md)
-- [SubaccountEmailSettings](docs/Model/SubaccountEmailSettings.md)
-- [SubaccountEmailSettingsPayload](docs/Model/SubaccountEmailSettingsPayload.md)
-- [SubaccountPayload](docs/Model/SubaccountPayload.md)
-- [SubaccountSettingsInfo](docs/Model/SubaccountSettingsInfo.md)
-- [SubaccountSettingsInfoPayload](docs/Model/SubaccountSettingsInfoPayload.md)
+- [NewApiKeyApi5Envelope](docs/Model/NewApiKeyApi5Envelope.md)
+- [NewSmtpCredential](docs/Model/NewSmtpCredential.md)
+- [NewSmtpCredentialApi5Envelope](docs/Model/NewSmtpCredentialApi5Envelope.md)
+- [SegmentChanges](docs/Model/SegmentChanges.md)
+- [SegmentDetails](docs/Model/SegmentDetails.md)
+- [SegmentDetailsApi5Envelope](docs/Model/SegmentDetailsApi5Envelope.md)
+- [SegmentDetailsListApi5Envelope](docs/Model/SegmentDetailsListApi5Envelope.md)
+- [SegmentToAdd](docs/Model/SegmentToAdd.md)
+- [SmtpCredentialChanges](docs/Model/SmtpCredentialChanges.md)
+- [SmtpCredentialDetails](docs/Model/SmtpCredentialDetails.md)
+- [SmtpCredentialDetailsApi5Envelope](docs/Model/SmtpCredentialDetailsApi5Envelope.md)
+- [SmtpCredentialDetailsListApi5Envelope](docs/Model/SmtpCredentialDetailsListApi5Envelope.md)
+- [SmtpCredentialToAdd](docs/Model/SmtpCredentialToAdd.md)
+- [StatisticsSummary](docs/Model/StatisticsSummary.md)
+- [StatisticsSummaryApi5Envelope](docs/Model/StatisticsSummaryApi5Envelope.md)
+- [StoredFile](docs/Model/StoredFile.md)
+- [StoredFileApi5Envelope](docs/Model/StoredFileApi5Envelope.md)
+- [StoredFileListApi5Envelope](docs/Model/StoredFileListApi5Envelope.md)
+- [SubaccountCreated](docs/Model/SubaccountCreated.md)
+- [SubaccountCreatedApi5Envelope](docs/Model/SubaccountCreatedApi5Envelope.md)
+- [SubaccountDetails](docs/Model/SubaccountDetails.md)
+- [SubaccountDetailsApi5Envelope](docs/Model/SubaccountDetailsApi5Envelope.md)
+- [SubaccountDetailsListApi5Envelope](docs/Model/SubaccountDetailsListApi5Envelope.md)
+- [SubaccountStatus](docs/Model/SubaccountStatus.md)
+- [SubaccountToAdd](docs/Model/SubaccountToAdd.md)
 - [Suppression](docs/Model/Suppression.md)
-- [Template](docs/Model/Template.md)
-- [TemplatePayload](docs/Model/TemplatePayload.md)
+- [SuppressionApi5Envelope](docs/Model/SuppressionApi5Envelope.md)
+- [SuppressionImport](docs/Model/SuppressionImport.md)
+- [SuppressionImportApi5Envelope](docs/Model/SuppressionImportApi5Envelope.md)
+- [SuppressionListApi5Envelope](docs/Model/SuppressionListApi5Envelope.md)
+- [SuppressionType](docs/Model/SuppressionType.md)
+- [SuppressionsAdded](docs/Model/SuppressionsAdded.md)
+- [SuppressionsAddedApi5Envelope](docs/Model/SuppressionsAddedApi5Envelope.md)
+- [SuppressionsToAdd](docs/Model/SuppressionsToAdd.md)
+- [TemplateBodyPart](docs/Model/TemplateBodyPart.md)
+- [TemplateBodyType](docs/Model/TemplateBodyType.md)
+- [TemplateCategoryItem](docs/Model/TemplateCategoryItem.md)
+- [TemplateCategoryItemListApi5Envelope](docs/Model/TemplateCategoryItemListApi5Envelope.md)
+- [TemplateDetails](docs/Model/TemplateDetails.md)
+- [TemplateDetailsApi5Envelope](docs/Model/TemplateDetailsApi5Envelope.md)
+- [TemplateDetailsListApi5Envelope](docs/Model/TemplateDetailsListApi5Envelope.md)
+- [TemplateListCategory](docs/Model/TemplateListCategory.md)
 - [TemplateScope](docs/Model/TemplateScope.md)
+- [TemplateToSave](docs/Model/TemplateToSave.md)
 - [TemplateType](docs/Model/TemplateType.md)
-- [TrackingType](docs/Model/TrackingType.md)
-- [TrackingValidationStatus](docs/Model/TrackingValidationStatus.md)
-- [TransactionalRecipient](docs/Model/TransactionalRecipient.md)
-- [UsageDetails](docs/Model/UsageDetails.md)
-- [Utm](docs/Model/Utm.md)
-- [VerificationFileResult](docs/Model/VerificationFileResult.md)
-- [VerificationFileResultDetails](docs/Model/VerificationFileResultDetails.md)
-- [VerificationStatus](docs/Model/VerificationStatus.md)
-- [Webhook](docs/Model/Webhook.md)
-- [WebhookCreatePayload](docs/Model/WebhookCreatePayload.md)
-- [WebhookDeliveryMethod](docs/Model/WebhookDeliveryMethod.md)
-- [WebhookUpdatePayload](docs/Model/WebhookUpdatePayload.md)
+- [TransactionalEmail](docs/Model/TransactionalEmail.md)
+- [TransactionalEmailRecipients](docs/Model/TransactionalEmailRecipients.md)
+- [VerificationFile](docs/Model/VerificationFile.md)
+- [VerificationFileApi5Envelope](docs/Model/VerificationFileApi5Envelope.md)
+- [VerificationFileDownload](docs/Model/VerificationFileDownload.md)
+- [VerificationFileDownloadApi5Envelope](docs/Model/VerificationFileDownloadApi5Envelope.md)
+- [VerificationFileListApi5Envelope](docs/Model/VerificationFileListApi5Envelope.md)
+- [VerificationFileStart](docs/Model/VerificationFileStart.md)
+- [VerificationFileStartApi5Envelope](docs/Model/VerificationFileStartApi5Envelope.md)
+- [VerificationFileState](docs/Model/VerificationFileState.md)
+- [VerificationFileUpload](docs/Model/VerificationFileUpload.md)
+- [WebhookChanges](docs/Model/WebhookChanges.md)
+- [WebhookDelivery](docs/Model/WebhookDelivery.md)
+- [WebhookDetails](docs/Model/WebhookDetails.md)
+- [WebhookDetailsApi5Envelope](docs/Model/WebhookDetailsApi5Envelope.md)
+- [WebhookDetailsListApi5Envelope](docs/Model/WebhookDetailsListApi5Envelope.md)
+- [WebhookEventChanges](docs/Model/WebhookEventChanges.md)
+- [WebhookEvents](docs/Model/WebhookEvents.md)
+- [WebhookEventsToAdd](docs/Model/WebhookEventsToAdd.md)
+- [WebhookToAdd](docs/Model/WebhookToAdd.md)
 
 </details>
 <!-- END GENERATED:models -->
@@ -583,13 +711,13 @@ vendor/bin/phpunit
 ## Versioning
 
 <!-- BEGIN GENERATED:versioning -->
-The SDK follows the Elastic Email API v4. Package versions and release notes are listed on [Packagist](https://packagist.org/packages/elasticemail/elasticemail-php) and in [GitHub Releases](https://github.com/ElasticEmail/elasticemail-php/releases).
+The SDK follows the Elastic Email API v5. Package versions and release notes are listed on [Packagist](https://packagist.org/packages/elasticemail/elasticemail-php) and in [GitHub Releases](https://github.com/ElasticEmail/elasticemail-php/releases).
 
 <details>
 <summary>Build details</summary>
 
-- API version: 4.0.0
-- SDK version: 4.5.2
+- API version: 5.0.0
+- SDK version: 5.0.0
 - Generator version: 7.27.0
 - Build package: `org.openapitools.codegen.languages.PhpClientCodegen`
 
@@ -615,7 +743,7 @@ This project follows the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.
 > The fastest way to get help is the **chat widget on [elasticemail.com](https://elasticemail.com)**. Our support team can help with your account, sending, deliverability and API questions.
 
 - 💬 [Chat with support on elasticemail.com](https://elasticemail.com) (preferred)
-- 📚 [API documentation](https://elasticemail.com/developers/api-documentation/rest-api)
+- 📚 [API documentation](https://docs.elasticemail.com/docs/api-reference/v5)
 - 🧪 [Examples repository](https://github.com/ElasticEmail/elasticemail-examples)
 - 🐛 [GitHub issues](https://github.com/ElasticEmail/elasticemail-php/issues), for bugs in this SDK only
 <!-- END GENERATED:support -->

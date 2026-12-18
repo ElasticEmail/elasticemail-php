@@ -24,7 +24,7 @@ $apiKey = getenv('ELASTICEMAIL_API_KEY');
 if (!$apiKey) {
     throw new RuntimeException('Set the ELASTICEMAIL_API_KEY environment variable');
 }
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', $apiKey);
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', $apiKey);
 ```
 
 In this example we will export contacts to a CSV file.
@@ -39,25 +39,26 @@ $apiInstance = new ElasticEmail\Api\ContactsApi(
 
 Create an options object:
 
-fileFormat - specify format in which file should be created, options are: "Csv" "Xml" "Json".
 emails - select contacts to export by providing array of emails
+fileFormat - specify format in which file should be created, options are: "Csv" "Xml" "Json".
 fileName - you can specify file name of your choice
 
 Other options:
 
-rule - eg. rule=Status%20=%20Engaged – Query used for filtering
 compressionFormat - "None" "Zip"
+To export the contacts that match a rule (eg. `Status = Engaged`), use `contactsExportByRulePost`; to export all contacts, use `contactsExportAllPost`.
 
-> Find out more by checking our API's documentation: https://elasticemail.com/developers/api-documentation/rest-api#operation/contactsExportPost
+> Find out more by checking our API's documentation: https://docs.elasticemail.com/docs/api-reference/v5/contacts/export-contacts
 
 ```php
+$contact_selection_by_emails = new \ElasticEmail\Model\ContactSelectionByEmails([
+    "emails" => ['mail@contact.com', 'mail1@contact.com', 'mail2@contact.com']
+]);
 $file_format = 'Csv';
-$rule = null;
-$emails = ['mail@contact.com,mail1@contact.com,mail2@contact.com'];
 $compression_format = 'None';
 $file_name = "my-export.csv";
 
-$response = $apiInstance->contactsExportPost($file_format, $rule, $emails, $compression_format, $file_name)
+$response = $apiInstance->contactsExportPost($contact_selection_by_emails, $file_format, $compression_format, $file_name)
 ```
 
 ## The whole code to copy and paste:
@@ -70,22 +71,23 @@ if (!$apiKey) {
     throw new RuntimeException('Set the ELASTICEMAIL_API_KEY environment variable');
 }
 
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', $apiKey);
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', $apiKey);
 
 $apiInstance = new ElasticEmail\Api\ContactsApi(
     new GuzzleHttp\Client(),
     $config
 );
 
+$contact_selection_by_emails = new \ElasticEmail\Model\ContactSelectionByEmails([
+    "emails" => ['mail@contact.com', 'mail1@contact.com', 'mail2@contact.com']
+]);
 $file_format = 'Csv';
-$rule = null;
-$emails = ['mail@contact.com,mail1@contact.com,mail2@contact.com'];
 $compression_format = 'None';
 $file_name = "my-export.csv";
 
 try {
-    $response = $apiInstance->contactsExportPost($file_format, $rule, $emails, $compression_format, $file_name);
-} catch (Exception $e) {
-    echo 'Exception when calling ContactsApi->contactsExportPost: ', $e->getMessage(), PHP_EOL;
+    $response = $apiInstance->contactsExportPost($contact_selection_by_emails, $file_format, $compression_format, $file_name);
+} catch (ElasticEmail\ApiException $e) {
+    echo 'Exception when calling ContactsApi->contactsExportPost: ', $e->getCode(), ' ', $e->getResponseObject()?->getCode() ?? $e->getMessage(), PHP_EOL;
 }
 ```

@@ -1,8 +1,8 @@
 # ElasticEmail\FilesApi
 
-Manage the files on your account to be used as attachments in your email, templates, etc.
+Files stored on the account for use as email attachments.
 
-All URIs are relative to https://api.elasticemail.com/v4, except if the operation defines another base path.
+All URIs are relative to https://api.elasticemail.com/v5, except if the operation defines another base path.
 
 | Method | HTTP request | Description |
 | ------------- | ------------- | ------------- |
@@ -16,12 +16,12 @@ All URIs are relative to https://api.elasticemail.com/v4, except if the operatio
 ## `filesByNameDelete()`
 
 ```php
-filesByNameDelete($name)
+filesByNameDelete($name, $x_elastic_email_impersonate_as): \ElasticEmail\Model\Api5Envelope
 ```
 
 Delete File
 
-Permanently deletes the file from your Account. Required Access Level: ModifyFiles
+Permanently deletes all of the account's files with the given name, including any historical duplicates. Required Access Level: ModifyFiles
 
 ### Example
 
@@ -31,9 +31,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\FilesApi(
@@ -42,10 +42,12 @@ $apiInstance = new ElasticEmail\Api\FilesApi(
     new GuzzleHttp\Client(),
     $config
 );
-$name = filename.txt; // string | Name of your file including extension.
+$name = 'name_example'; // string | Name of the files to delete. Every file with this name on the account is removed.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $apiInstance->filesByNameDelete($name);
+    $result = $apiInstance->filesByNameDelete($name, $x_elastic_email_impersonate_as);
+    print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling FilesApi->filesByNameDelete: ', $e->getMessage(), PHP_EOL;
 }
@@ -55,11 +57,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **name** | **string**| Name of your file including extension. | |
+| **name** | **string**| Name of the files to delete. Every file with this name on the account is removed. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-void (empty response body)
+[**\ElasticEmail\Model\Api5Envelope**](../Model/Api5Envelope.md)
 
 ### Authorization
 
@@ -68,7 +71,7 @@ void (empty response body)
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: Not defined
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -77,12 +80,12 @@ void (empty response body)
 ## `filesByNameGet()`
 
 ```php
-filesByNameGet($name): \SplFileObject
+filesByNameGet($name, $x_elastic_email_impersonate_as): \SplFileObject
 ```
 
 Download File
 
-Gets content of the specified File. Required Access Level: ViewFiles
+Downloads the file bytes. Errors are returned as problem responses instead of file content. Required Access Level: ViewFiles
 
 ### Example
 
@@ -92,9 +95,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\FilesApi(
@@ -103,10 +106,11 @@ $apiInstance = new ElasticEmail\Api\FilesApi(
     new GuzzleHttp\Client(),
     $config
 );
-$name = filename.txt; // string | Name of your file including extension.
+$name = 'name_example'; // string | Name of the file to download.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->filesByNameGet($name);
+    $result = $apiInstance->filesByNameGet($name, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling FilesApi->filesByNameGet: ', $e->getMessage(), PHP_EOL;
@@ -117,7 +121,8 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **name** | **string**| Name of your file including extension. | |
+| **name** | **string**| Name of the file to download. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
@@ -130,7 +135,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/*`
+- **Accept**: `application/*`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -139,12 +144,12 @@ try {
 ## `filesByNameInfoGet()`
 
 ```php
-filesByNameInfoGet($name): \ElasticEmail\Model\FileInfo
+filesByNameInfoGet($name, $x_elastic_email_impersonate_as): \ElasticEmail\Model\StoredFileApi5Envelope
 ```
 
 Load File Details
 
-Returns the specified File's details. Required Access Level: ViewFiles
+Returns metadata for a file owned by the account. Required Access Level: ViewFiles
 
 ### Example
 
@@ -154,9 +159,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\FilesApi(
@@ -165,10 +170,11 @@ $apiInstance = new ElasticEmail\Api\FilesApi(
     new GuzzleHttp\Client(),
     $config
 );
-$name = filename.txt; // string | Name of your file including extension.
+$name = 'name_example'; // string | Name of the file.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->filesByNameInfoGet($name);
+    $result = $apiInstance->filesByNameInfoGet($name, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling FilesApi->filesByNameInfoGet: ', $e->getMessage(), PHP_EOL;
@@ -179,11 +185,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **name** | **string**| Name of your file including extension. | |
+| **name** | **string**| Name of the file. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\FileInfo**](../Model/FileInfo.md)
+[**\ElasticEmail\Model\StoredFileApi5Envelope**](../Model/StoredFileApi5Envelope.md)
 
 ### Authorization
 
@@ -192,7 +199,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -201,12 +208,12 @@ try {
 ## `filesGet()`
 
 ```php
-filesGet($limit, $offset): \ElasticEmail\Model\FileInfo[]
+filesGet($limit, $offset, $x_elastic_email_impersonate_as): \ElasticEmail\Model\StoredFileListApi5Envelope
 ```
 
 List Files
 
-Returns a list of all your available files. Required Access Level: ViewFiles
+Returns a page of files owned by the account, ordered by creation ID ascending. Required Access Level: ViewFiles
 
 ### Example
 
@@ -216,9 +223,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\FilesApi(
@@ -227,11 +234,12 @@ $apiInstance = new ElasticEmail\Api\FilesApi(
     new GuzzleHttp\Client(),
     $config
 );
-$limit = 100; // int | Maximum number of returned items.
-$offset = 20; // int | How many items should be returned ahead.
+$limit = 50; // int | Maximum number of files to return.
+$offset = 0; // int | Number of files to skip.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->filesGet($limit, $offset);
+    $result = $apiInstance->filesGet($limit, $offset, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling FilesApi->filesGet: ', $e->getMessage(), PHP_EOL;
@@ -242,12 +250,13 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **limit** | **int**| Maximum number of returned items. | [optional] |
-| **offset** | **int**| How many items should be returned ahead. | [optional] |
+| **limit** | **int**| Maximum number of files to return. | [optional] [default to 50] |
+| **offset** | **int**| Number of files to skip. | [optional] [default to 0] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\FileInfo[]**](../Model/FileInfo.md)
+[**\ElasticEmail\Model\StoredFileListApi5Envelope**](../Model/StoredFileListApi5Envelope.md)
 
 ### Authorization
 
@@ -256,7 +265,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -265,12 +274,12 @@ try {
 ## `filesPost()`
 
 ```php
-filesPost($file_payload, $expires_after_days): \ElasticEmail\Model\FileInfo
+filesPost($body, $content_disposition, $expires_after_days, $x_elastic_email_impersonate_as): \ElasticEmail\Model\StoredFileApi5Envelope
 ```
 
 Upload File
 
-Uploads selected file to the server. Required Access Level: ModifyFiles
+Uploads one file sent as the raw request body, with its name in Content-Disposition. Send the file's raw bytes as the whole body, not JSON or multipart, with the file's own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation's other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. Required Access Level: ModifyFiles
 
 ### Example
 
@@ -280,9 +289,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\FilesApi(
@@ -291,11 +300,13 @@ $apiInstance = new ElasticEmail\Api\FilesApi(
     new GuzzleHttp\Client(),
     $config
 );
-$file_payload = new \ElasticEmail\Model\FilePayload(); // \ElasticEmail\Model\FilePayload
-$expires_after_days = 56; // int | After how many days should the file be deleted.
+$body = '/path/to/file.txt'; // \SplFileObject | Send the file's raw bytes as the whole body, not JSON or multipart, with the file's own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation's other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. File sent as the whole body, with its name in Content-Disposition.
+$content_disposition = 'content_disposition_example'; // string | The file's name, as attachment; filename=\"name.ext\" (or filename*= for a non-ASCII name).
+$expires_after_days = 35; // int | Days to retain the file; defaults to 35. A value of zero or less means no expiry.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->filesPost($file_payload, $expires_after_days);
+    $result = $apiInstance->filesPost($body, $content_disposition, $expires_after_days, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling FilesApi->filesPost: ', $e->getMessage(), PHP_EOL;
@@ -306,12 +317,14 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **file_payload** | [**\ElasticEmail\Model\FilePayload**](../Model/FilePayload.md)|  | |
-| **expires_after_days** | **int**| After how many days should the file be deleted. | [optional] |
+| **body** | **\SplFileObject****\SplFileObject**| Send the file&#39;s raw bytes as the whole body, not JSON or multipart, with the file&#39;s own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation&#39;s other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. File sent as the whole body, with its name in Content-Disposition. | |
+| **content_disposition** | **string**| The file&#39;s name, as attachment; filename&#x3D;\&quot;name.ext\&quot; (or filename*&#x3D; for a non-ASCII name). | [optional] |
+| **expires_after_days** | **int**| Days to retain the file; defaults to 35. A value of zero or less means no expiry. | [optional] [default to 35] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\FileInfo**](../Model/FileInfo.md)
+[**\ElasticEmail\Model\StoredFileApi5Envelope**](../Model/StoredFileApi5Envelope.md)
 
 ### Authorization
 
@@ -319,8 +332,8 @@ try {
 
 ### HTTP request headers
 
-- **Content-Type**: `application/json`
-- **Accept**: `application/json`
+- **Content-Type**: `application/octet-stream`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)

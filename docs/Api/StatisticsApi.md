@@ -1,27 +1,27 @@
 # ElasticEmail\StatisticsApi
 
-Methods to check logs of your campaigns
+Delivery, engagement, and recipient totals for the account, channels, and campaigns.
 
-All URIs are relative to https://api.elasticemail.com/v4, except if the operation defines another base path.
+All URIs are relative to https://api.elasticemail.com/v5, except if the operation defines another base path.
 
 | Method | HTTP request | Description |
 | ------------- | ------------- | ------------- |
-| [**statisticsCampaignsByNameGet()**](StatisticsApi.md#statisticsCampaignsByNameGet) | **GET** /statistics/campaigns/{name} | Load Campaign Stats |
-| [**statisticsCampaignsGet()**](StatisticsApi.md#statisticsCampaignsGet) | **GET** /statistics/campaigns | Load Campaigns Stats |
-| [**statisticsChannelsByNameGet()**](StatisticsApi.md#statisticsChannelsByNameGet) | **GET** /statistics/channels/{name} | Load Channel Stats |
-| [**statisticsChannelsGet()**](StatisticsApi.md#statisticsChannelsGet) | **GET** /statistics/channels | Load Channels Stats |
-| [**statisticsGet()**](StatisticsApi.md#statisticsGet) | **GET** /statistics | Load Statistics |
+| [**statisticsCampaignsByNameGet()**](StatisticsApi.md#statisticsCampaignsByNameGet) | **GET** /statistics/campaigns/{name} | Load Campaign Statistics |
+| [**statisticsCampaignsGet()**](StatisticsApi.md#statisticsCampaignsGet) | **GET** /statistics/campaigns | List Campaign Statistics |
+| [**statisticsChannelsByNameGet()**](StatisticsApi.md#statisticsChannelsByNameGet) | **GET** /statistics/channels/{name} | Load Channel Statistics |
+| [**statisticsChannelsGet()**](StatisticsApi.md#statisticsChannelsGet) | **GET** /statistics/channels | List Channel Statistics |
+| [**statisticsGet()**](StatisticsApi.md#statisticsGet) | **GET** /statistics | Load Account Statistics |
 
 
 ## `statisticsCampaignsByNameGet()`
 
 ```php
-statisticsCampaignsByNameGet($name): \ElasticEmail\Model\ChannelLogStatusSummary
+statisticsCampaignsByNameGet($name, $x_elastic_email_impersonate_as): \ElasticEmail\Model\ChannelStatisticsSummaryApi5Envelope
 ```
 
-Load Campaign Stats
+Load Campaign Statistics
 
-Retrieve stats of an existing campaign. Required Access Level: ViewChannels
+Returns delivery and engagement totals for one campaign. Required Access Level: ViewChannels
 
 ### Example
 
@@ -31,9 +31,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\StatisticsApi(
@@ -42,10 +42,11 @@ $apiInstance = new ElasticEmail\Api\StatisticsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$name = 'name_example'; // string | The name of the campaign to get.
+$name = 'name_example'; // string | Name of the campaign to retrieve.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->statisticsCampaignsByNameGet($name);
+    $result = $apiInstance->statisticsCampaignsByNameGet($name, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling StatisticsApi->statisticsCampaignsByNameGet: ', $e->getMessage(), PHP_EOL;
@@ -56,11 +57,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **name** | **string**| The name of the campaign to get. | |
+| **name** | **string**| Name of the campaign to retrieve. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\ChannelLogStatusSummary**](../Model/ChannelLogStatusSummary.md)
+[**\ElasticEmail\Model\ChannelStatisticsSummaryApi5Envelope**](../Model/ChannelStatisticsSummaryApi5Envelope.md)
 
 ### Authorization
 
@@ -69,7 +71,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -78,12 +80,12 @@ try {
 ## `statisticsCampaignsGet()`
 
 ```php
-statisticsCampaignsGet($limit, $offset): \ElasticEmail\Model\ChannelLogStatusSummary[]
+statisticsCampaignsGet($limit, $offset, $x_elastic_email_impersonate_as): \ElasticEmail\Model\ChannelStatisticsSummaryListApi5Envelope
 ```
 
-Load Campaigns Stats
+List Campaign Statistics
 
-Returns a list of your Campaigns' stats. Required Access Level: ViewChannels
+Returns statistics for the account's campaigns. Follow the page.next operation when page.has_more is true. Required Access Level: ViewChannels
 
 ### Example
 
@@ -93,9 +95,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\StatisticsApi(
@@ -104,11 +106,12 @@ $apiInstance = new ElasticEmail\Api\StatisticsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$limit = 100; // int | Maximum number of returned items.
-$offset = 20; // int | How many items should be returned ahead.
+$limit = 50; // int | How many campaign statistics to return.
+$offset = 0; // int | How many campaign statistics to skip.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->statisticsCampaignsGet($limit, $offset);
+    $result = $apiInstance->statisticsCampaignsGet($limit, $offset, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling StatisticsApi->statisticsCampaignsGet: ', $e->getMessage(), PHP_EOL;
@@ -119,12 +122,13 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **limit** | **int**| Maximum number of returned items. | [optional] |
-| **offset** | **int**| How many items should be returned ahead. | [optional] |
+| **limit** | **int**| How many campaign statistics to return. | [optional] [default to 50] |
+| **offset** | **int**| How many campaign statistics to skip. | [optional] [default to 0] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\ChannelLogStatusSummary[]**](../Model/ChannelLogStatusSummary.md)
+[**\ElasticEmail\Model\ChannelStatisticsSummaryListApi5Envelope**](../Model/ChannelStatisticsSummaryListApi5Envelope.md)
 
 ### Authorization
 
@@ -133,7 +137,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -142,12 +146,12 @@ try {
 ## `statisticsChannelsByNameGet()`
 
 ```php
-statisticsChannelsByNameGet($name): \ElasticEmail\Model\ChannelLogStatusSummary
+statisticsChannelsByNameGet($name, $x_elastic_email_impersonate_as): \ElasticEmail\Model\ChannelStatisticsSummaryApi5Envelope
 ```
 
-Load Channel Stats
+Load Channel Statistics
 
-Retrieve an existing channel stats. Required Access Level: ViewChannels
+Returns delivery and engagement totals for one named channel. Required Access Level: ViewChannels
 
 ### Example
 
@@ -157,9 +161,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\StatisticsApi(
@@ -168,10 +172,11 @@ $apiInstance = new ElasticEmail\Api\StatisticsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$name = 'name_example'; // string | The name of the channel to get.
+$name = 'name_example'; // string | Name of the channel to retrieve.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->statisticsChannelsByNameGet($name);
+    $result = $apiInstance->statisticsChannelsByNameGet($name, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling StatisticsApi->statisticsChannelsByNameGet: ', $e->getMessage(), PHP_EOL;
@@ -182,11 +187,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **name** | **string**| The name of the channel to get. | |
+| **name** | **string**| Name of the channel to retrieve. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\ChannelLogStatusSummary**](../Model/ChannelLogStatusSummary.md)
+[**\ElasticEmail\Model\ChannelStatisticsSummaryApi5Envelope**](../Model/ChannelStatisticsSummaryApi5Envelope.md)
 
 ### Authorization
 
@@ -195,7 +201,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -204,12 +210,12 @@ try {
 ## `statisticsChannelsGet()`
 
 ```php
-statisticsChannelsGet($limit, $offset): \ElasticEmail\Model\ChannelLogStatusSummary[]
+statisticsChannelsGet($limit, $offset, $x_elastic_email_impersonate_as): \ElasticEmail\Model\ChannelStatisticsSummaryListApi5Envelope
 ```
 
-Load Channels Stats
+List Channel Statistics
 
-Returns a list of your Channels' stats. Required Access Level: ViewChannels
+Returns statistics for the account's active non-campaign channels. Follow the page.next operation when page.has_more is true. Required Access Level: ViewChannels
 
 ### Example
 
@@ -219,9 +225,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\StatisticsApi(
@@ -230,11 +236,12 @@ $apiInstance = new ElasticEmail\Api\StatisticsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$limit = 100; // int | Maximum number of returned items.
-$offset = 20; // int | How many items should be returned ahead.
+$limit = 50; // int | How many channel statistics to return.
+$offset = 0; // int | How many channel statistics to skip.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->statisticsChannelsGet($limit, $offset);
+    $result = $apiInstance->statisticsChannelsGet($limit, $offset, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling StatisticsApi->statisticsChannelsGet: ', $e->getMessage(), PHP_EOL;
@@ -245,12 +252,13 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **limit** | **int**| Maximum number of returned items. | [optional] |
-| **offset** | **int**| How many items should be returned ahead. | [optional] |
+| **limit** | **int**| How many channel statistics to return. | [optional] [default to 50] |
+| **offset** | **int**| How many channel statistics to skip. | [optional] [default to 0] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\ChannelLogStatusSummary[]**](../Model/ChannelLogStatusSummary.md)
+[**\ElasticEmail\Model\ChannelStatisticsSummaryListApi5Envelope**](../Model/ChannelStatisticsSummaryListApi5Envelope.md)
 
 ### Authorization
 
@@ -259,7 +267,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -268,12 +276,12 @@ try {
 ## `statisticsGet()`
 
 ```php
-statisticsGet($from, $to): \ElasticEmail\Model\LogStatusSummary
+statisticsGet($from, $to, $x_elastic_email_impersonate_as): \ElasticEmail\Model\StatisticsSummaryApi5Envelope
 ```
 
-Load Statistics
+Load Account Statistics
 
-Returns basic statistics. Required Access Level: ViewReports
+Returns aggregate account statistics for whole UTC calendar days from from through to, inclusive. When to is omitted, the range ends on the current UTC day. Required Access Level: ViewReports
 
 ### Example
 
@@ -283,9 +291,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\StatisticsApi(
@@ -294,11 +302,12 @@ $apiInstance = new ElasticEmail\Api\StatisticsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$from = new \DateTime('2013-10-20T19:20:30+01:00'); // \DateTime | Starting date for search in YYYY-MM-DDThh:mm:ss format.
-$to = new \DateTime('2013-10-20T19:20:30+01:00'); // \DateTime | Ending date for search in YYYY-MM-DDThh:mm:ss format.
+$from = new \DateTime('2013-10-20T19:20:30+01:00'); // \DateTime | UTC date and time. Its UTC calendar day is included as the first day in the range.
+$to = new \DateTime('2013-10-20T19:20:30+01:00'); // \DateTime | Optional UTC date and time. Its UTC calendar day is included as the last day in the range; it must be later than from.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->statisticsGet($from, $to);
+    $result = $apiInstance->statisticsGet($from, $to, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling StatisticsApi->statisticsGet: ', $e->getMessage(), PHP_EOL;
@@ -309,12 +318,13 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **from** | **\DateTime**| Starting date for search in YYYY-MM-DDThh:mm:ss format. | |
-| **to** | **\DateTime**| Ending date for search in YYYY-MM-DDThh:mm:ss format. | [optional] |
+| **from** | **\DateTime**| UTC date and time. Its UTC calendar day is included as the first day in the range. | |
+| **to** | **\DateTime**| Optional UTC date and time. Its UTC calendar day is included as the last day in the range; it must be later than from. | [optional] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\LogStatusSummary**](../Model/LogStatusSummary.md)
+[**\ElasticEmail\Model\StatisticsSummaryApi5Envelope**](../Model/StatisticsSummaryApi5Envelope.md)
 
 ### Authorization
 
@@ -323,7 +333,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)

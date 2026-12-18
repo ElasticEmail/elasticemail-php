@@ -24,7 +24,7 @@ $apiKey = getenv('ELASTICEMAIL_API_KEY');
 if (!$apiKey) {
     throw new RuntimeException('Set the ELASTICEMAIL_API_KEY environment variable');
 }
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', $apiKey);
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', $apiKey);
 ```
 
 Get client instance:
@@ -36,15 +36,15 @@ $apiInstance = new ElasticEmail\Api\ListsApi(
 );
 ```
 
-Create an object with details about new list. Only `ListName` is required. 
+Create an object with details about new list. Only `Name` is required. 
 
 You can also define if to allow unsubscription from list and pass an emails array of existing contacts on your account to add them to list during list creation. 
 
-> Find out more by checking our API's documentation: https://elasticemail.com/developers/api-documentation/rest-api#operation/listsPost
+> Find out more by checking our API's documentation: https://docs.elasticemail.com/docs/api-reference/v5/lists/add-list
 
 ```php
-$list_payload = new \ElasticEmail\Model\ListPayload([
-    "list_name" => "My New List",
+$list_payload = new \ElasticEmail\Model\ListToAdd([
+    "name" => "My New List",
     "allow_unsubscribe" => true,
     "emails" => []
 ]);
@@ -60,22 +60,22 @@ if (!$apiKey) {
     throw new RuntimeException('Set the ELASTICEMAIL_API_KEY environment variable');
 }
 
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', $apiKey);
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', $apiKey);
 
 $apiInstance = new ElasticEmail\Api\ListsApi(
     new GuzzleHttp\Client(),
     $config
 );
 
-$list_payload = new \ElasticEmail\Model\ListPayload([
-    "list_name" => "My New List",
+$list_payload = new \ElasticEmail\Model\ListToAdd([
+    "name" => "My New List",
     "allow_unsubscribe" => true,
     "emails" => []
 ]);
 
 try {
     $response = $apiInstance->listsPost($list_payload);
-} catch (Exception $e) {
-    echo 'Exception when calling ListsApi->listsPost: ', $e->getMessage(), PHP_EOL;
+} catch (ElasticEmail\ApiException $e) {
+    echo 'Exception when calling ListsApi->listsPost: ', $e->getCode(), ' ', $e->getResponseObject()?->getCode() ?? $e->getMessage(), PHP_EOL;
 }
 ```

@@ -1,32 +1,33 @@
 # ElasticEmail\VerificationsApi
 
-Verify emails and read the results
+Verifies individual email addresses and files of email addresses.
 
-All URIs are relative to https://api.elasticemail.com/v4, except if the operation defines another base path.
+All URIs are relative to https://api.elasticemail.com/v5, except if the operation defines another base path.
 
 | Method | HTTP request | Description |
 | ------------- | ------------- | ------------- |
-| [**verificationsByEmailDelete()**](VerificationsApi.md#verificationsByEmailDelete) | **DELETE** /verifications/{email} | Delete Email Verification Result |
-| [**verificationsByEmailGet()**](VerificationsApi.md#verificationsByEmailGet) | **GET** /verifications/{email} | Get Email Verification Result |
+| [**verificationsByEmailDelete()**](VerificationsApi.md#verificationsByEmailDelete) | **DELETE** /verifications/{email} | Delete Email Verification |
+| [**verificationsByEmailGet()**](VerificationsApi.md#verificationsByEmailGet) | **GET** /verifications/{email} | Get Email Verification |
 | [**verificationsByEmailPost()**](VerificationsApi.md#verificationsByEmailPost) | **POST** /verifications/{email} | Verify Email |
-| [**verificationsFilesByIdDelete()**](VerificationsApi.md#verificationsFilesByIdDelete) | **DELETE** /verifications/files/{id} | Delete File Verification Result |
-| [**verificationsFilesByIdResultDownloadGet()**](VerificationsApi.md#verificationsFilesByIdResultDownloadGet) | **GET** /verifications/files/{id}/result/download | Download File Verification Result |
-| [**verificationsFilesByIdResultGet()**](VerificationsApi.md#verificationsFilesByIdResultGet) | **GET** /verifications/files/{id}/result | Get Detailed File Verification Result |
-| [**verificationsFilesByIdVerificationPost()**](VerificationsApi.md#verificationsFilesByIdVerificationPost) | **POST** /verifications/files/{id}/verification | Start verification |
-| [**verificationsFilesPost()**](VerificationsApi.md#verificationsFilesPost) | **POST** /verifications/files | Upload File with Emails |
-| [**verificationsFilesResultGet()**](VerificationsApi.md#verificationsFilesResultGet) | **GET** /verifications/files/result | Get Files Verification Results |
-| [**verificationsGet()**](VerificationsApi.md#verificationsGet) | **GET** /verifications | Get Emails Verification Results |
+| [**verificationsFilesByIdDelete()**](VerificationsApi.md#verificationsFilesByIdDelete) | **DELETE** /verifications/files/{id} | Delete Verification File |
+| [**verificationsFilesByIdDownloadGet()**](VerificationsApi.md#verificationsFilesByIdDownloadGet) | **GET** /verifications/files/{id}/download | Get Verification File Download |
+| [**verificationsFilesByIdGet()**](VerificationsApi.md#verificationsFilesByIdGet) | **GET** /verifications/files/{id} | Get Verification File |
+| [**verificationsFilesByIdResultsGet()**](VerificationsApi.md#verificationsFilesByIdResultsGet) | **GET** /verifications/files/{id}/results | List Verification File Results |
+| [**verificationsFilesByIdStartPost()**](VerificationsApi.md#verificationsFilesByIdStartPost) | **POST** /verifications/files/{id}/start | Start Verification File |
+| [**verificationsFilesGet()**](VerificationsApi.md#verificationsFilesGet) | **GET** /verifications/files | List Verification Files |
+| [**verificationsFilesPost()**](VerificationsApi.md#verificationsFilesPost) | **POST** /verifications/files | Upload Verification File |
+| [**verificationsGet()**](VerificationsApi.md#verificationsGet) | **GET** /verifications | List Email Verifications |
 
 
 ## `verificationsByEmailDelete()`
 
 ```php
-verificationsByEmailDelete($email)
+verificationsByEmailDelete($email, $x_elastic_email_impersonate_as): \ElasticEmail\Model\EmailVerificationApi5Envelope
 ```
 
-Delete Email Verification Result
+Delete Email Verification
 
-Delete a result with given email if exists. Required Access Level: VerifyEmails
+Permanently deletes the recorded result for one email address. Required Access Level: VerifyEmails
 
 ### Example
 
@@ -36,9 +37,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\VerificationsApi(
@@ -47,10 +48,12 @@ $apiInstance = new ElasticEmail\Api\VerificationsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$email = 'email_example'; // string | Email address to verification
+$email = 'email_example'; // string | Email address whose result to delete.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $apiInstance->verificationsByEmailDelete($email);
+    $result = $apiInstance->verificationsByEmailDelete($email, $x_elastic_email_impersonate_as);
+    print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling VerificationsApi->verificationsByEmailDelete: ', $e->getMessage(), PHP_EOL;
 }
@@ -60,11 +63,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **email** | **string**| Email address to verification | |
+| **email** | **string**| Email address whose result to delete. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-void (empty response body)
+[**\ElasticEmail\Model\EmailVerificationApi5Envelope**](../Model/EmailVerificationApi5Envelope.md)
 
 ### Authorization
 
@@ -73,7 +77,7 @@ void (empty response body)
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: Not defined
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -82,12 +86,12 @@ void (empty response body)
 ## `verificationsByEmailGet()`
 
 ```php
-verificationsByEmailGet($email): \ElasticEmail\Model\EmailValidationResult
+verificationsByEmailGet($email, $x_elastic_email_impersonate_as): \ElasticEmail\Model\EmailVerificationApi5Envelope
 ```
 
-Get Email Verification Result
+Get Email Verification
 
-Returns a result of verified email. Required Access Level: ViewVerifyEmails
+Returns the recorded result for one email address. Required Access Level: ViewVerifyEmails
 
 ### Example
 
@@ -97,9 +101,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\VerificationsApi(
@@ -108,10 +112,11 @@ $apiInstance = new ElasticEmail\Api\VerificationsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$email = 'email_example'; // string | Email address to view verification result of
+$email = 'email_example'; // string | Email address whose result to return.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->verificationsByEmailGet($email);
+    $result = $apiInstance->verificationsByEmailGet($email, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling VerificationsApi->verificationsByEmailGet: ', $e->getMessage(), PHP_EOL;
@@ -122,11 +127,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **email** | **string**| Email address to view verification result of | |
+| **email** | **string**| Email address whose result to return. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\EmailValidationResult**](../Model/EmailValidationResult.md)
+[**\ElasticEmail\Model\EmailVerificationApi5Envelope**](../Model/EmailVerificationApi5Envelope.md)
 
 ### Authorization
 
@@ -135,7 +141,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -144,12 +150,12 @@ try {
 ## `verificationsByEmailPost()`
 
 ```php
-verificationsByEmailPost($email): \ElasticEmail\Model\EmailValidationResult
+verificationsByEmailPost($email, $x_elastic_email_impersonate_as): \ElasticEmail\Model\EmailVerificationApi5Envelope
 ```
 
 Verify Email
 
-Verify single email address and returns result of verification. Required Access Level: VerifyEmails
+Verifies one email address immediately and records its result for later retrieval. Required Access Level: VerifyEmails
 
 ### Example
 
@@ -159,9 +165,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\VerificationsApi(
@@ -170,10 +176,11 @@ $apiInstance = new ElasticEmail\Api\VerificationsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$email = 'email_example'; // string | Email address to verify
+$email = 'email_example'; // string | Email address to verify.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->verificationsByEmailPost($email);
+    $result = $apiInstance->verificationsByEmailPost($email, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling VerificationsApi->verificationsByEmailPost: ', $e->getMessage(), PHP_EOL;
@@ -184,11 +191,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **email** | **string**| Email address to verify | |
+| **email** | **string**| Email address to verify. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\EmailValidationResult**](../Model/EmailValidationResult.md)
+[**\ElasticEmail\Model\EmailVerificationApi5Envelope**](../Model/EmailVerificationApi5Envelope.md)
 
 ### Authorization
 
@@ -197,7 +205,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -206,12 +214,12 @@ try {
 ## `verificationsFilesByIdDelete()`
 
 ```php
-verificationsFilesByIdDelete($id)
+verificationsFilesByIdDelete($id, $x_elastic_email_impersonate_as): \ElasticEmail\Model\VerificationFileApi5Envelope
 ```
 
-Delete File Verification Result
+Delete Verification File
 
-Delete Verification Results if they exist. Required Access Level: VerifyEmails
+Permanently deletes an uploaded verification file and its results. Required Access Level: VerifyEmails
 
 ### Example
 
@@ -221,9 +229,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\VerificationsApi(
@@ -232,10 +240,12 @@ $apiInstance = new ElasticEmail\Api\VerificationsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$id = E33EBA7A-C20D-4D3D-8F2F-5EEF42F58E6F; // string | ID of the exported file
+$id = 'id_example'; // string | Verification file identifier.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $apiInstance->verificationsFilesByIdDelete($id);
+    $result = $apiInstance->verificationsFilesByIdDelete($id, $x_elastic_email_impersonate_as);
+    print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling VerificationsApi->verificationsFilesByIdDelete: ', $e->getMessage(), PHP_EOL;
 }
@@ -245,11 +255,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **id** | **string**| ID of the exported file | |
+| **id** | **string**| Verification file identifier. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-void (empty response body)
+[**\ElasticEmail\Model\VerificationFileApi5Envelope**](../Model/VerificationFileApi5Envelope.md)
 
 ### Authorization
 
@@ -258,21 +269,21 @@ void (empty response body)
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: Not defined
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
 [[Back to README]](../../README.md)
 
-## `verificationsFilesByIdResultDownloadGet()`
+## `verificationsFilesByIdDownloadGet()`
 
 ```php
-verificationsFilesByIdResultDownloadGet($id): \SplFileObject
+verificationsFilesByIdDownloadGet($id, $x_elastic_email_impersonate_as): \ElasticEmail\Model\VerificationFileDownloadApi5Envelope
 ```
 
-Download File Verification Result
+Get Verification File Download
 
-Download verification results as a ZIP file. Required Access Level: ViewVerifyEmails
+Returns the direct ZIP download URL for a completed verification file. This preserves the v5 JSON envelope while the result itself stays binary. Required Access Level: ViewVerifyEmails
 
 ### Example
 
@@ -282,9 +293,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\VerificationsApi(
@@ -293,13 +304,14 @@ $apiInstance = new ElasticEmail\Api\VerificationsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$id = 'id_example'; // string | Verification ID to download
+$id = 'id_example'; // string | Completed verification file identifier.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->verificationsFilesByIdResultDownloadGet($id);
+    $result = $apiInstance->verificationsFilesByIdDownloadGet($id, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
-    echo 'Exception when calling VerificationsApi->verificationsFilesByIdResultDownloadGet: ', $e->getMessage(), PHP_EOL;
+    echo 'Exception when calling VerificationsApi->verificationsFilesByIdDownloadGet: ', $e->getMessage(), PHP_EOL;
 }
 ```
 
@@ -307,11 +319,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **id** | **string**| Verification ID to download | |
+| **id** | **string**| Completed verification file identifier. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-**\SplFileObject**
+[**\ElasticEmail\Model\VerificationFileDownloadApi5Envelope**](../Model/VerificationFileDownloadApi5Envelope.md)
 
 ### Authorization
 
@@ -320,21 +333,21 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/*`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
 [[Back to README]](../../README.md)
 
-## `verificationsFilesByIdResultGet()`
+## `verificationsFilesByIdGet()`
 
 ```php
-verificationsFilesByIdResultGet($id, $limit, $offset): \ElasticEmail\Model\VerificationFileResultDetails
+verificationsFilesByIdGet($id, $x_elastic_email_impersonate_as): \ElasticEmail\Model\VerificationFileApi5Envelope
 ```
 
-Get Detailed File Verification Result
+Get Verification File
 
-Returns status and results (if verified) of file with given ID. Required Access Level: ViewVerifyEmails
+Returns a verification file's state. While it is processing, follow poll; when complete, follow the results or download step. Required Access Level: ViewVerifyEmails
 
 ### Example
 
@@ -344,9 +357,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\VerificationsApi(
@@ -355,15 +368,14 @@ $apiInstance = new ElasticEmail\Api\VerificationsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$id = 'id_example'; // string | ID of the Verification to display status of
-$limit = 56; // int | Maximum number of returned email verification results
-$offset = 56; // int | How many result items should be returned ahead
+$id = 'id_example'; // string | Verification file identifier.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->verificationsFilesByIdResultGet($id, $limit, $offset);
+    $result = $apiInstance->verificationsFilesByIdGet($id, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
-    echo 'Exception when calling VerificationsApi->verificationsFilesByIdResultGet: ', $e->getMessage(), PHP_EOL;
+    echo 'Exception when calling VerificationsApi->verificationsFilesByIdGet: ', $e->getMessage(), PHP_EOL;
 }
 ```
 
@@ -371,13 +383,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **id** | **string**| ID of the Verification to display status of | |
-| **limit** | **int**| Maximum number of returned email verification results | [optional] |
-| **offset** | **int**| How many result items should be returned ahead | [optional] |
+| **id** | **string**| Verification file identifier. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\VerificationFileResultDetails**](../Model/VerificationFileResultDetails.md)
+[**\ElasticEmail\Model\VerificationFileApi5Envelope**](../Model/VerificationFileApi5Envelope.md)
 
 ### Authorization
 
@@ -386,21 +397,21 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
 [[Back to README]](../../README.md)
 
-## `verificationsFilesByIdVerificationPost()`
+## `verificationsFilesByIdResultsGet()`
 
 ```php
-verificationsFilesByIdVerificationPost($id)
+verificationsFilesByIdResultsGet($id, $limit, $offset, $x_elastic_email_impersonate_as): \ElasticEmail\Model\EmailVerificationListApi5Envelope
 ```
 
-Start verification
+List Verification File Results
 
-Start a verification of the previously uploaded file with emails. Required Access Level: VerifyEmails
+Returns a page of verified addresses from a completed verification file. When the file is still processing, follow poll on the empty page. Required Access Level: ViewVerifyEmails
 
 ### Example
 
@@ -410,9 +421,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\VerificationsApi(
@@ -421,12 +432,16 @@ $apiInstance = new ElasticEmail\Api\VerificationsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$id = 'id_example'; // string | File ID to start verification
+$id = 'id_example'; // string | Verification file identifier.
+$limit = 50; // int | Maximum number of result rows to return.
+$offset = 0; // int | Number of result rows to skip.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $apiInstance->verificationsFilesByIdVerificationPost($id);
+    $result = $apiInstance->verificationsFilesByIdResultsGet($id, $limit, $offset, $x_elastic_email_impersonate_as);
+    print_r($result);
 } catch (Exception $e) {
-    echo 'Exception when calling VerificationsApi->verificationsFilesByIdVerificationPost: ', $e->getMessage(), PHP_EOL;
+    echo 'Exception when calling VerificationsApi->verificationsFilesByIdResultsGet: ', $e->getMessage(), PHP_EOL;
 }
 ```
 
@@ -434,11 +449,14 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **id** | **string**| File ID to start verification | |
+| **id** | **string**| Verification file identifier. | |
+| **limit** | **int**| Maximum number of result rows to return. | [optional] [default to 50] |
+| **offset** | **int**| Number of result rows to skip. | [optional] [default to 0] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-void (empty response body)
+[**\ElasticEmail\Model\EmailVerificationListApi5Envelope**](../Model/EmailVerificationListApi5Envelope.md)
 
 ### Authorization
 
@@ -447,7 +465,137 @@ void (empty response body)
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: Not defined
+- **Accept**: `application/json`, `application/problem+json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `verificationsFilesByIdStartPost()`
+
+```php
+verificationsFilesByIdStartPost($id, $x_elastic_email_impersonate_as): \ElasticEmail\Model\VerificationFileStartApi5Envelope
+```
+
+Start Verification File
+
+Starts asynchronous verification of an uploaded file. This consumes verification credits; follow poll until the file completes. Required Access Level: VerifyEmails
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure API key authorization: apikey
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
+// Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
+
+
+$apiInstance = new ElasticEmail\Api\VerificationsApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$id = 'id_example'; // string | Verification file identifier.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
+
+try {
+    $result = $apiInstance->verificationsFilesByIdStartPost($id, $x_elastic_email_impersonate_as);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling VerificationsApi->verificationsFilesByIdStartPost: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **id** | **string**| Verification file identifier. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
+
+### Return type
+
+[**\ElasticEmail\Model\VerificationFileStartApi5Envelope**](../Model/VerificationFileStartApi5Envelope.md)
+
+### Authorization
+
+[apikey](../../README.md#apikey)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`, `application/problem+json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `verificationsFilesGet()`
+
+```php
+verificationsFilesGet($limit, $offset, $x_elastic_email_impersonate_as): \ElasticEmail\Model\VerificationFileListApi5Envelope
+```
+
+List Verification Files
+
+Returns a page of uploaded verification files. Follow the page.next operation when page.has_more is true. Required Access Level: ViewVerifyEmails
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure API key authorization: apikey
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
+// Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
+
+
+$apiInstance = new ElasticEmail\Api\VerificationsApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$limit = 50; // int | Maximum number of files to return.
+$offset = 0; // int | Number of files to skip.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
+
+try {
+    $result = $apiInstance->verificationsFilesGet($limit, $offset, $x_elastic_email_impersonate_as);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling VerificationsApi->verificationsFilesGet: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **limit** | **int**| Maximum number of files to return. | [optional] [default to 50] |
+| **offset** | **int**| Number of files to skip. | [optional] [default to 0] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
+
+### Return type
+
+[**\ElasticEmail\Model\VerificationFileListApi5Envelope**](../Model/VerificationFileListApi5Envelope.md)
+
+### Authorization
+
+[apikey](../../README.md#apikey)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -456,12 +604,12 @@ void (empty response body)
 ## `verificationsFilesPost()`
 
 ```php
-verificationsFilesPost($file): \ElasticEmail\Model\VerificationFileResult
+verificationsFilesPost($body, $content_disposition, $x_elastic_email_impersonate_as): \ElasticEmail\Model\VerificationFileApi5Envelope
 ```
 
-Upload File with Emails
+Upload Verification File
 
-Uploads a CSV file with list of emails that can then be triggered for verification. An 'email' column is required. Required Access Level: VerifyEmails
+Uploads a CSV file with an email or e-mail column. Send the file's raw bytes as the whole request body, then follow the start step. Send the file's raw bytes as the whole body, not JSON or multipart, with the file's own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation's other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. Required Access Level: VerifyEmails
 
 ### Example
 
@@ -471,9 +619,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\VerificationsApi(
@@ -482,10 +630,12 @@ $apiInstance = new ElasticEmail\Api\VerificationsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$file = '/path/to/file.txt'; // \SplFileObject
+$body = '/path/to/file.txt'; // \SplFileObject | Send the file's raw bytes as the whole body, not JSON or multipart, with the file's own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation's other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. CSV file sent as the raw request body.
+$content_disposition = 'content_disposition_example'; // string | The file's name, as attachment; filename=\"name.ext\" (or filename*= for a non-ASCII name).
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->verificationsFilesPost($file);
+    $result = $apiInstance->verificationsFilesPost($body, $content_disposition, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling VerificationsApi->verificationsFilesPost: ', $e->getMessage(), PHP_EOL;
@@ -496,11 +646,13 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **file** | **\SplFileObject****\SplFileObject**|  | [optional] |
+| **body** | **\SplFileObject****\SplFileObject**| Send the file&#39;s raw bytes as the whole body, not JSON or multipart, with the file&#39;s own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation&#39;s other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. CSV file sent as the raw request body. | |
+| **content_disposition** | **string**| The file&#39;s name, as attachment; filename&#x3D;\&quot;name.ext\&quot; (or filename*&#x3D; for a non-ASCII name). | [optional] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\VerificationFileResult**](../Model/VerificationFileResult.md)
+[**\ElasticEmail\Model\VerificationFileApi5Envelope**](../Model/VerificationFileApi5Envelope.md)
 
 ### Authorization
 
@@ -508,67 +660,8 @@ try {
 
 ### HTTP request headers
 
-- **Content-Type**: `multipart/form-data`
-- **Accept**: `application/json`
-
-[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
-[[Back to Model list]](../../README.md#models)
-[[Back to README]](../../README.md)
-
-## `verificationsFilesResultGet()`
-
-```php
-verificationsFilesResultGet(): \ElasticEmail\Model\VerificationFileResult[]
-```
-
-Get Files Verification Results
-
-Returns a list of uploaded files, their statuses and results. Required Access Level: ViewVerifyEmails
-
-### Example
-
-```php
-<?php
-require_once(__DIR__ . '/vendor/autoload.php');
-
-
-// Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
-// Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
-
-
-$apiInstance = new ElasticEmail\Api\VerificationsApi(
-    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
-    // This is optional, `GuzzleHttp\Client` will be used as default.
-    new GuzzleHttp\Client(),
-    $config
-);
-
-try {
-    $result = $apiInstance->verificationsFilesResultGet();
-    print_r($result);
-} catch (Exception $e) {
-    echo 'Exception when calling VerificationsApi->verificationsFilesResultGet: ', $e->getMessage(), PHP_EOL;
-}
-```
-
-### Parameters
-
-This endpoint does not need any parameter.
-
-### Return type
-
-[**\ElasticEmail\Model\VerificationFileResult[]**](../Model/VerificationFileResult.md)
-
-### Authorization
-
-[apikey](../../README.md#apikey)
-
-### HTTP request headers
-
-- **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Content-Type**: `application/octet-stream`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -577,12 +670,12 @@ This endpoint does not need any parameter.
 ## `verificationsGet()`
 
 ```php
-verificationsGet($limit, $offset): \ElasticEmail\Model\EmailValidationResult[]
+verificationsGet($limit, $offset, $x_elastic_email_impersonate_as): \ElasticEmail\Model\EmailVerificationListApi5Envelope
 ```
 
-Get Emails Verification Results
+List Email Verifications
 
-Returns a results of all verified single emails. Required Access Level: ViewVerifyEmails
+Returns a page of the account's recorded single-email verification results. Required Access Level: ViewVerifyEmails
 
 ### Example
 
@@ -592,9 +685,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\VerificationsApi(
@@ -603,11 +696,12 @@ $apiInstance = new ElasticEmail\Api\VerificationsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$limit = 100; // int | Maximum number of returned items.
-$offset = 20; // int | How many items should be returned ahead.
+$limit = 50; // int | Maximum number of results to return.
+$offset = 0; // int | Number of results to skip.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->verificationsGet($limit, $offset);
+    $result = $apiInstance->verificationsGet($limit, $offset, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling VerificationsApi->verificationsGet: ', $e->getMessage(), PHP_EOL;
@@ -618,12 +712,13 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **limit** | **int**| Maximum number of returned items. | [optional] |
-| **offset** | **int**| How many items should be returned ahead. | [optional] |
+| **limit** | **int**| Maximum number of results to return. | [optional] [default to 50] |
+| **offset** | **int**| Number of results to skip. | [optional] [default to 0] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\EmailValidationResult[]**](../Model/EmailValidationResult.md)
+[**\ElasticEmail\Model\EmailVerificationListApi5Envelope**](../Model/EmailVerificationListApi5Envelope.md)
 
 ### Authorization
 
@@ -632,7 +727,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)

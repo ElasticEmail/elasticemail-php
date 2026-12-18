@@ -24,7 +24,7 @@ $apiKey = getenv('ELASTICEMAIL_API_KEY');
 if (!$apiKey) {
     throw new RuntimeException('Set the ELASTICEMAIL_API_KEY environment variable');
 }
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', $apiKey);
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', $apiKey);
 ```
 
 Get client instance:
@@ -36,14 +36,14 @@ $apiInstance = new ElasticEmail\Api\ContactsApi(
 );
 ```
 
-Create an instance of ContactsApi that will be used to add contacts.
+Open the CSV file and pass it as the request body. The second argument is an optional `Content-Disposition` header with the file name; then come the list to add the contacts to and the file encoding.
 
 ```php
 $list_name = "My Contacts 1";
 $encoding_name = "UTF-8";
-$file = "my-contacts.csv";
+$file = fopen("my-contacts.csv", "r");
 
-$response = $apiInstance->contactsImportPost($list_name, $encoding_name, $file);
+$response = $apiInstance->contactsImportPost($file, null, $list_name, $encoding_name);
 ```
 
 ## The whole code to copy and paste:
@@ -56,7 +56,7 @@ if (!$apiKey) {
     throw new RuntimeException('Set the ELASTICEMAIL_API_KEY environment variable');
 }
 
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', $apiKey);
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', $apiKey);
 
 $apiInstance = new ElasticEmail\Api\ContactsApi(
     new GuzzleHttp\Client(),
@@ -65,11 +65,11 @@ $apiInstance = new ElasticEmail\Api\ContactsApi(
 
 $list_name = "My Contacts 1";
 $encoding_name = "UTF-8";
-$file = "my-contacts.csv";
+$file = fopen("my-contacts.csv", "r");
 
 try {
-    $response = $apiInstance->contactsImportPost($list_name, $encoding_name, $file);
-} catch (Exception $e) {
-    echo 'Exception when calling ContactsApi->contactsImportPost: ', $e->getMessage(), PHP_EOL;
+    $response = $apiInstance->contactsImportPost($file, null, $list_name, $encoding_name);
+} catch (ElasticEmail\ApiException $e) {
+    echo 'Exception when calling ContactsApi->contactsImportPost: ', $e->getCode(), ' ', $e->getResponseObject()?->getCode() ?? $e->getMessage(), PHP_EOL;
 }
 ```

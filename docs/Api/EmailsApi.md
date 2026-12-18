@@ -1,27 +1,29 @@
 # ElasticEmail\EmailsApi
 
-Send your emails and see their statuses
+Sends email and reports what happened to it.
 
-All URIs are relative to https://api.elasticemail.com/v4, except if the operation defines another base path.
+All URIs are relative to https://api.elasticemail.com/v5, except if the operation defines another base path.
 
 | Method | HTTP request | Description |
 | ------------- | ------------- | ------------- |
-| [**emailsByMsgidViewGet()**](EmailsApi.md#emailsByMsgidViewGet) | **GET** /emails/{msgid}/view | View Email |
-| [**emailsByTransactionidStatusGet()**](EmailsApi.md#emailsByTransactionidStatusGet) | **GET** /emails/{transactionid}/status | Get Status |
-| [**emailsMergefilePost()**](EmailsApi.md#emailsMergefilePost) | **POST** /emails/mergefile | Send Bulk Emails CSV |
-| [**emailsPost()**](EmailsApi.md#emailsPost) | **POST** /emails | Send Bulk Emails |
+| [**emailsByMessageidViewGet()**](EmailsApi.md#emailsByMessageidViewGet) | **GET** /emails/{messageId}/view | View Email |
+| [**emailsByTransactionidStatusGet()**](EmailsApi.md#emailsByTransactionidStatusGet) | **GET** /emails/{transactionId}/status | Get Send Status |
+| [**emailsMergeFilePost()**](EmailsApi.md#emailsMergeFilePost) | **POST** /emails/merge-file | Send Email To A CSV File |
+| [**emailsPost()**](EmailsApi.md#emailsPost) | **POST** /emails | Send Bulk Email |
 | [**emailsTransactionalPost()**](EmailsApi.md#emailsTransactionalPost) | **POST** /emails/transactional | Send Transactional Email |
+| [**emailsTransactionalWithAttachmentsPost()**](EmailsApi.md#emailsTransactionalWithAttachmentsPost) | **POST** /emails/transactional/with-attachments | Send Transactional Email With Attachments |
+| [**emailsWithAttachmentsPost()**](EmailsApi.md#emailsWithAttachmentsPost) | **POST** /emails/with-attachments | Send Bulk Email With Attachments |
 
 
-## `emailsByMsgidViewGet()`
+## `emailsByMessageidViewGet()`
 
 ```php
-emailsByMsgidViewGet($msgid): \ElasticEmail\Model\EmailData
+emailsByMessageidViewGet($message_id, $x_elastic_email_impersonate_as): \ElasticEmail\Model\EmailMessageApi5Envelope
 ```
 
 View Email
 
-Returns email details for viewing or rendering. Required Access Level: None
+Returns one sent email: its content, the files it carried and what happened to it. The content of older emails is no longer kept. Required Access Level: ViewReports
 
 ### Example
 
@@ -31,9 +33,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\EmailsApi(
@@ -42,13 +44,14 @@ $apiInstance = new ElasticEmail\Api\EmailsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$msgid = 'msgid_example'; // string | Message identifier
+$message_id = 'message_id_example'; // string | The email's message id, as a single-recipient send or the status operation returns it.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->emailsByMsgidViewGet($msgid);
+    $result = $apiInstance->emailsByMessageidViewGet($message_id, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
-    echo 'Exception when calling EmailsApi->emailsByMsgidViewGet: ', $e->getMessage(), PHP_EOL;
+    echo 'Exception when calling EmailsApi->emailsByMessageidViewGet: ', $e->getMessage(), PHP_EOL;
 }
 ```
 
@@ -56,11 +59,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **msgid** | **string**| Message identifier | |
+| **message_id** | **string**| The email&#39;s message id, as a single-recipient send or the status operation returns it. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\EmailData**](../Model/EmailData.md)
+[**\ElasticEmail\Model\EmailMessageApi5Envelope**](../Model/EmailMessageApi5Envelope.md)
 
 ### Authorization
 
@@ -69,7 +73,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -78,12 +82,12 @@ try {
 ## `emailsByTransactionidStatusGet()`
 
 ```php
-emailsByTransactionidStatusGet($transactionid, $show_failed, $show_sent, $show_delivered, $show_pending, $show_opened, $show_clicked, $show_abuse, $show_unsubscribed, $show_errors, $show_message_ids): \ElasticEmail\Model\EmailJobStatus
+emailsByTransactionidStatusGet($transaction_id, $include_recipients, $include_message_ids, $x_elastic_email_impersonate_as): \ElasticEmail\Model\EmailTransactionStatusApi5Envelope
 ```
 
-Get Status
+Get Send Status
 
-Get status details of an email transaction. Required Access Level: ViewReports
+Says what has happened to a send: how far it has got, how many emails were delivered, and which recipients were not delivered and why. While the send is still going, the response's poll says when to ask again. Required Access Level: ViewReports
 
 ### Example
 
@@ -93,9 +97,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\EmailsApi(
@@ -104,20 +108,13 @@ $apiInstance = new ElasticEmail\Api\EmailsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$transactionid = 'transactionid_example'; // string | Transaction identifier
-$show_failed = false; // bool | Include Bounced email addresses.
-$show_sent = false; // bool | Include Sent email addresses.
-$show_delivered = false; // bool | Include all delivered email addresses.
-$show_pending = false; // bool | Include Ready to send email addresses.
-$show_opened = false; // bool | Include Opened email addresses.
-$show_clicked = false; // bool | Include Clicked email addresses.
-$show_abuse = false; // bool | Include Reported as abuse email addresses.
-$show_unsubscribed = false; // bool | Include Unsubscribed email addresses.
-$show_errors = false; // bool | Include error messages for bounced emails.
-$show_message_ids = false; // bool | Include all MessageIDs for this transaction
+$transaction_id = 'transaction_id_example'; // string | The TransactionId the send returned.
+$include_recipients = false; // bool | Whether to list the addresses behind each count.
+$include_message_ids = false; // bool | Whether to list the message id of every email in the send.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->emailsByTransactionidStatusGet($transactionid, $show_failed, $show_sent, $show_delivered, $show_pending, $show_opened, $show_clicked, $show_abuse, $show_unsubscribed, $show_errors, $show_message_ids);
+    $result = $apiInstance->emailsByTransactionidStatusGet($transaction_id, $include_recipients, $include_message_ids, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling EmailsApi->emailsByTransactionidStatusGet: ', $e->getMessage(), PHP_EOL;
@@ -128,21 +125,14 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **transactionid** | **string**| Transaction identifier | |
-| **show_failed** | **bool**| Include Bounced email addresses. | [optional] [default to false] |
-| **show_sent** | **bool**| Include Sent email addresses. | [optional] [default to false] |
-| **show_delivered** | **bool**| Include all delivered email addresses. | [optional] [default to false] |
-| **show_pending** | **bool**| Include Ready to send email addresses. | [optional] [default to false] |
-| **show_opened** | **bool**| Include Opened email addresses. | [optional] [default to false] |
-| **show_clicked** | **bool**| Include Clicked email addresses. | [optional] [default to false] |
-| **show_abuse** | **bool**| Include Reported as abuse email addresses. | [optional] [default to false] |
-| **show_unsubscribed** | **bool**| Include Unsubscribed email addresses. | [optional] [default to false] |
-| **show_errors** | **bool**| Include error messages for bounced emails. | [optional] [default to false] |
-| **show_message_ids** | **bool**| Include all MessageIDs for this transaction | [optional] [default to false] |
+| **transaction_id** | **string**| The TransactionId the send returned. | |
+| **include_recipients** | **bool**| Whether to list the addresses behind each count. | [optional] [default to false] |
+| **include_message_ids** | **bool**| Whether to list the message id of every email in the send. | [optional] [default to false] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\EmailJobStatus**](../Model/EmailJobStatus.md)
+[**\ElasticEmail\Model\EmailTransactionStatusApi5Envelope**](../Model/EmailTransactionStatusApi5Envelope.md)
 
 ### Authorization
 
@@ -151,21 +141,21 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
 [[Back to README]](../../README.md)
 
-## `emailsMergefilePost()`
+## `emailsMergeFilePost()`
 
 ```php
-emailsMergefilePost($merge_email_payload, $idempotency_key): \ElasticEmail\Model\EmailSend
+emailsMergeFilePost($message, $files, $idempotency_key, $x_elastic_email_impersonate_as): \ElasticEmail\Model\EmailSendResultApi5Envelope
 ```
 
-Send Bulk Emails CSV
+Send Email To A CSV File
 
-Send to a list of contacts submitted in a CSV data file. The first column in the CSV must be the email address and the CSV must contain a header row. Additional fields can be included with a named header row and can be merged with the template using {merge} tags in the content.                           Example CSV:                           email, firstname, lastname              test1@gmail.com, michael, smith              test2@gmail.com, janet, smith                           Merge file must not be empty. Required Access Level: SendHttp
+Sends the email separately to each recipient listed in a CSV file sent with the request, each copy merged with the fields of the recipient's row. The CSV is the 'files' part whose file name the message gives as MergeFileName; any other files are attached. The response says the send was accepted; follow its poll to learn whether it was delivered. Send the request as multipart/form-data, not JSON: first a 'message' part holding the JSON metadata, then one 'files' part per file, carrying the file's raw bytes rather than base64. Required Access Level: SendHttp
 
 ### Example
 
@@ -175,9 +165,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\EmailsApi(
@@ -186,14 +176,16 @@ $apiInstance = new ElasticEmail\Api\EmailsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$merge_email_payload = new \ElasticEmail\Model\MergeEmailPayload(); // \ElasticEmail\Model\MergeEmailPayload | Email data
+$message = new \ElasticEmail\Model\MergeFileEmail(); // \ElasticEmail\Model\MergeFileEmail
+$files = array('/path/to/file.txt'); // \SplFileObject[] | The CSV of recipients, then any files to attach, one part per file, each with a file name.
 $idempotency_key = 6f1c2a7e-3b4d-4e8f-9a1b-2c3d4e5f6a7b; // string | Makes a retry of this request safe. A repeated request with the same key and the same body gets the stored response of the first one and is not executed again. Generate a new key, e.g. a UUID v4, for each request and reuse it only to retry that request. Keys are scoped to the account and kept for 24 hours after the first request.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->emailsMergefilePost($merge_email_payload, $idempotency_key);
+    $result = $apiInstance->emailsMergeFilePost($message, $files, $idempotency_key, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
-    echo 'Exception when calling EmailsApi->emailsMergefilePost: ', $e->getMessage(), PHP_EOL;
+    echo 'Exception when calling EmailsApi->emailsMergeFilePost: ', $e->getMessage(), PHP_EOL;
 }
 ```
 
@@ -201,12 +193,14 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **merge_email_payload** | [**\ElasticEmail\Model\MergeEmailPayload**](../Model/MergeEmailPayload.md)| Email data | |
+| **message** | [**\ElasticEmail\Model\MergeFileEmail**](../Model/MergeFileEmail.md)|  | |
+| **files** | **\SplFileObject[]**| The CSV of recipients, then any files to attach, one part per file, each with a file name. | |
 | **idempotency_key** | **string**| Makes a retry of this request safe. A repeated request with the same key and the same body gets the stored response of the first one and is not executed again. Generate a new key, e.g. a UUID v4, for each request and reuse it only to retry that request. Keys are scoped to the account and kept for 24 hours after the first request. | [optional] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\EmailSend**](../Model/EmailSend.md)
+[**\ElasticEmail\Model\EmailSendResultApi5Envelope**](../Model/EmailSendResultApi5Envelope.md)
 
 ### Authorization
 
@@ -214,8 +208,8 @@ try {
 
 ### HTTP request headers
 
-- **Content-Type**: `application/json`
-- **Accept**: `application/json`
+- **Content-Type**: `multipart/form-data`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -224,12 +218,12 @@ try {
 ## `emailsPost()`
 
 ```php
-emailsPost($email_message_data, $idempotency_key): \ElasticEmail\Model\EmailSend
+emailsPost($bulk_email, $idempotency_key, $x_elastic_email_impersonate_as): \ElasticEmail\Model\EmailSendResultApi5Envelope
 ```
 
-Send Bulk Emails
+Send Bulk Email
 
-Send bulk merge email. Required Access Level: SendHttp
+Sends the email separately to each recipient, each copy merged with that recipient's fields. The response says the send was accepted; follow its poll to learn whether it was delivered. To attach files sent with the request, use /emails/with-attachments, which takes the same message as multipart/form-data. Required Access Level: SendHttp
 
 ### Example
 
@@ -239,9 +233,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\EmailsApi(
@@ -250,11 +244,12 @@ $apiInstance = new ElasticEmail\Api\EmailsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$email_message_data = new \ElasticEmail\Model\EmailMessageData(); // \ElasticEmail\Model\EmailMessageData | Email data
+$bulk_email = new \ElasticEmail\Model\BulkEmail(); // \ElasticEmail\Model\BulkEmail | The email to send.
 $idempotency_key = 6f1c2a7e-3b4d-4e8f-9a1b-2c3d4e5f6a7b; // string | Makes a retry of this request safe. A repeated request with the same key and the same body gets the stored response of the first one and is not executed again. Generate a new key, e.g. a UUID v4, for each request and reuse it only to retry that request. Keys are scoped to the account and kept for 24 hours after the first request.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->emailsPost($email_message_data, $idempotency_key);
+    $result = $apiInstance->emailsPost($bulk_email, $idempotency_key, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling EmailsApi->emailsPost: ', $e->getMessage(), PHP_EOL;
@@ -265,12 +260,13 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **email_message_data** | [**\ElasticEmail\Model\EmailMessageData**](../Model/EmailMessageData.md)| Email data | |
+| **bulk_email** | [**\ElasticEmail\Model\BulkEmail**](../Model/BulkEmail.md)| The email to send. | |
 | **idempotency_key** | **string**| Makes a retry of this request safe. A repeated request with the same key and the same body gets the stored response of the first one and is not executed again. Generate a new key, e.g. a UUID v4, for each request and reuse it only to retry that request. Keys are scoped to the account and kept for 24 hours after the first request. | [optional] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\EmailSend**](../Model/EmailSend.md)
+[**\ElasticEmail\Model\EmailSendResultApi5Envelope**](../Model/EmailSendResultApi5Envelope.md)
 
 ### Authorization
 
@@ -279,7 +275,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: `application/json`
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -288,12 +284,12 @@ try {
 ## `emailsTransactionalPost()`
 
 ```php
-emailsTransactionalPost($email_transactional_message_data, $idempotency_key): \ElasticEmail\Model\EmailSend
+emailsTransactionalPost($transactional_email, $idempotency_key, $x_elastic_email_impersonate_as): \ElasticEmail\Model\EmailSendResultApi5Envelope
 ```
 
 Send Transactional Email
 
-Send transactional emails (recipients will be known to each other). Required Access Level: SendHttp
+Sends one email to a few recipients who all see one another. The response says the send was accepted; follow its poll to learn whether it was delivered. To attach files sent with the request, use the operation at /emails/transactional/with-attachments, which takes the same message as multipart/form-data. Required Access Level: SendHttp
 
 ### Example
 
@@ -303,9 +299,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\EmailsApi(
@@ -314,11 +310,12 @@ $apiInstance = new ElasticEmail\Api\EmailsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$email_transactional_message_data = new \ElasticEmail\Model\EmailTransactionalMessageData(); // \ElasticEmail\Model\EmailTransactionalMessageData | Email data
+$transactional_email = new \ElasticEmail\Model\TransactionalEmail(); // \ElasticEmail\Model\TransactionalEmail | The email to send.
 $idempotency_key = 6f1c2a7e-3b4d-4e8f-9a1b-2c3d4e5f6a7b; // string | Makes a retry of this request safe. A repeated request with the same key and the same body gets the stored response of the first one and is not executed again. Generate a new key, e.g. a UUID v4, for each request and reuse it only to retry that request. Keys are scoped to the account and kept for 24 hours after the first request.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->emailsTransactionalPost($email_transactional_message_data, $idempotency_key);
+    $result = $apiInstance->emailsTransactionalPost($transactional_email, $idempotency_key, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling EmailsApi->emailsTransactionalPost: ', $e->getMessage(), PHP_EOL;
@@ -329,12 +326,13 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **email_transactional_message_data** | [**\ElasticEmail\Model\EmailTransactionalMessageData**](../Model/EmailTransactionalMessageData.md)| Email data | |
+| **transactional_email** | [**\ElasticEmail\Model\TransactionalEmail**](../Model/TransactionalEmail.md)| The email to send. | |
 | **idempotency_key** | **string**| Makes a retry of this request safe. A repeated request with the same key and the same body gets the stored response of the first one and is not executed again. Generate a new key, e.g. a UUID v4, for each request and reuse it only to retry that request. Keys are scoped to the account and kept for 24 hours after the first request. | [optional] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\EmailSend**](../Model/EmailSend.md)
+[**\ElasticEmail\Model\EmailSendResultApi5Envelope**](../Model/EmailSendResultApi5Envelope.md)
 
 ### Authorization
 
@@ -343,7 +341,143 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: `application/json`
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `emailsTransactionalWithAttachmentsPost()`
+
+```php
+emailsTransactionalWithAttachmentsPost($message, $attachments, $idempotency_key, $x_elastic_email_impersonate_as): \ElasticEmail\Model\EmailSendResultApi5Envelope
+```
+
+Send Transactional Email With Attachments
+
+Sends one email to a few recipients who all see one another, with files attached. The response says the send was accepted; follow its poll to learn whether it was delivered. Without files to send, use /emails/transactional, which takes the same message as JSON. Send the request as multipart/form-data, not JSON: first a 'message' part holding the JSON metadata, then one 'attachments' part per file, carrying the file's raw bytes rather than base64. Required Access Level: SendHttp
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure API key authorization: apikey
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
+// Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
+
+
+$apiInstance = new ElasticEmail\Api\EmailsApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$message = new \ElasticEmail\Model\TransactionalEmail(); // \ElasticEmail\Model\TransactionalEmail
+$attachments = array('/path/to/file.txt'); // \SplFileObject[] | The files to attach, one part per file, each with a file name.
+$idempotency_key = 6f1c2a7e-3b4d-4e8f-9a1b-2c3d4e5f6a7b; // string | Makes a retry of this request safe. A repeated request with the same key and the same body gets the stored response of the first one and is not executed again. Generate a new key, e.g. a UUID v4, for each request and reuse it only to retry that request. Keys are scoped to the account and kept for 24 hours after the first request.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
+
+try {
+    $result = $apiInstance->emailsTransactionalWithAttachmentsPost($message, $attachments, $idempotency_key, $x_elastic_email_impersonate_as);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling EmailsApi->emailsTransactionalWithAttachmentsPost: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **message** | [**\ElasticEmail\Model\TransactionalEmail**](../Model/TransactionalEmail.md)|  | |
+| **attachments** | **\SplFileObject[]**| The files to attach, one part per file, each with a file name. | |
+| **idempotency_key** | **string**| Makes a retry of this request safe. A repeated request with the same key and the same body gets the stored response of the first one and is not executed again. Generate a new key, e.g. a UUID v4, for each request and reuse it only to retry that request. Keys are scoped to the account and kept for 24 hours after the first request. | [optional] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
+
+### Return type
+
+[**\ElasticEmail\Model\EmailSendResultApi5Envelope**](../Model/EmailSendResultApi5Envelope.md)
+
+### Authorization
+
+[apikey](../../README.md#apikey)
+
+### HTTP request headers
+
+- **Content-Type**: `multipart/form-data`
+- **Accept**: `application/json`, `application/problem+json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `emailsWithAttachmentsPost()`
+
+```php
+emailsWithAttachmentsPost($message, $attachments, $idempotency_key, $x_elastic_email_impersonate_as): \ElasticEmail\Model\EmailSendResultApi5Envelope
+```
+
+Send Bulk Email With Attachments
+
+Sends the email separately to each recipient, each copy merged with that recipient's fields, with files attached. The response says the send was accepted; follow its poll to learn whether it was delivered. Without files to send, use /emails, which takes the same message as JSON. Send the request as multipart/form-data, not JSON: first a 'message' part holding the JSON metadata, then one 'attachments' part per file, carrying the file's raw bytes rather than base64. Required Access Level: SendHttp
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure API key authorization: apikey
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
+// Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
+
+
+$apiInstance = new ElasticEmail\Api\EmailsApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$message = new \ElasticEmail\Model\BulkEmail(); // \ElasticEmail\Model\BulkEmail
+$attachments = array('/path/to/file.txt'); // \SplFileObject[] | The files to attach, one part per file, each with a file name.
+$idempotency_key = 6f1c2a7e-3b4d-4e8f-9a1b-2c3d4e5f6a7b; // string | Makes a retry of this request safe. A repeated request with the same key and the same body gets the stored response of the first one and is not executed again. Generate a new key, e.g. a UUID v4, for each request and reuse it only to retry that request. Keys are scoped to the account and kept for 24 hours after the first request.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
+
+try {
+    $result = $apiInstance->emailsWithAttachmentsPost($message, $attachments, $idempotency_key, $x_elastic_email_impersonate_as);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling EmailsApi->emailsWithAttachmentsPost: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **message** | [**\ElasticEmail\Model\BulkEmail**](../Model/BulkEmail.md)|  | |
+| **attachments** | **\SplFileObject[]**| The files to attach, one part per file, each with a file name. | |
+| **idempotency_key** | **string**| Makes a retry of this request safe. A repeated request with the same key and the same body gets the stored response of the first one and is not executed again. Generate a new key, e.g. a UUID v4, for each request and reuse it only to retry that request. Keys are scoped to the account and kept for 24 hours after the first request. | [optional] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
+
+### Return type
+
+[**\ElasticEmail\Model\EmailSendResultApi5Envelope**](../Model/EmailSendResultApi5Envelope.md)
+
+### Authorization
+
+[apikey](../../README.md#apikey)
+
+### HTTP request headers
+
+- **Content-Type**: `multipart/form-data`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)

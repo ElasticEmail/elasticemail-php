@@ -1,29 +1,29 @@
 # ElasticEmail\CampaignsApi
 
-Sending and monitoring progress of your Campaigns
+Campaign definitions, their recipients, content and delivery state.
 
-All URIs are relative to https://api.elasticemail.com/v4, except if the operation defines another base path.
+All URIs are relative to https://api.elasticemail.com/v5, except if the operation defines another base path.
 
 | Method | HTTP request | Description |
 | ------------- | ------------- | ------------- |
-| [**campaignsAutomationByNameTriggerPost()**](CampaignsApi.md#campaignsAutomationByNameTriggerPost) | **POST** /campaigns/automation/{name}/trigger | Trigger Automation for Contact |
-| [**campaignsByNameDelete()**](CampaignsApi.md#campaignsByNameDelete) | **DELETE** /campaigns/{name} | Delete Campaign |
-| [**campaignsByNameGet()**](CampaignsApi.md#campaignsByNameGet) | **GET** /campaigns/{name} | Load Campaign |
-| [**campaignsByNamePausePut()**](CampaignsApi.md#campaignsByNamePausePut) | **PUT** /campaigns/{name}/pause | Pause Campaign |
-| [**campaignsByNamePut()**](CampaignsApi.md#campaignsByNamePut) | **PUT** /campaigns/{name} | Update Campaign |
-| [**campaignsGet()**](CampaignsApi.md#campaignsGet) | **GET** /campaigns | Load Campaigns |
+| [**campaignsAutomationByAutomationnameTriggerPost()**](CampaignsApi.md#campaignsAutomationByAutomationnameTriggerPost) | **POST** /campaigns/automation/{automationName}/trigger | Trigger Automation for Contact |
+| [**campaignsByCampaignnameDelete()**](CampaignsApi.md#campaignsByCampaignnameDelete) | **DELETE** /campaigns/{campaignName} | Delete Campaign |
+| [**campaignsByCampaignnameGet()**](CampaignsApi.md#campaignsByCampaignnameGet) | **GET** /campaigns/{campaignName} | Load Campaign |
+| [**campaignsByCampaignnamePausePut()**](CampaignsApi.md#campaignsByCampaignnamePausePut) | **PUT** /campaigns/{campaignName}/pause | Pause Campaign |
+| [**campaignsByCampaignnamePut()**](CampaignsApi.md#campaignsByCampaignnamePut) | **PUT** /campaigns/{campaignName} | Update Campaign |
+| [**campaignsGet()**](CampaignsApi.md#campaignsGet) | **GET** /campaigns | List Campaigns |
 | [**campaignsPost()**](CampaignsApi.md#campaignsPost) | **POST** /campaigns | Add Campaign |
 
 
-## `campaignsAutomationByNameTriggerPost()`
+## `campaignsAutomationByAutomationnameTriggerPost()`
 
 ```php
-campaignsAutomationByNameTriggerPost($name, $contact_email)
+campaignsAutomationByAutomationnameTriggerPost($automation_name, $contact_email, $x_elastic_email_impersonate_as): \ElasticEmail\Model\Api5Envelope
 ```
 
 Trigger Automation for Contact
 
-Manually trigger an Automation for a contact. Required Access Level: ModifyAutomations
+Manually starts an automation for one contact. Required Access Level: ModifyAutomations
 
 ### Example
 
@@ -33,9 +33,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\CampaignsApi(
@@ -44,13 +44,15 @@ $apiInstance = new ElasticEmail\Api\CampaignsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$name = 'name_example'; // string
-$contact_email = 'contact_email_example'; // string
+$automation_name = 'automation_name_example'; // string | Name of the automation to start.
+$contact_email = 'contact_email_example'; // string | Email address of the contact to enter into the automation.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $apiInstance->campaignsAutomationByNameTriggerPost($name, $contact_email);
+    $result = $apiInstance->campaignsAutomationByAutomationnameTriggerPost($automation_name, $contact_email, $x_elastic_email_impersonate_as);
+    print_r($result);
 } catch (Exception $e) {
-    echo 'Exception when calling CampaignsApi->campaignsAutomationByNameTriggerPost: ', $e->getMessage(), PHP_EOL;
+    echo 'Exception when calling CampaignsApi->campaignsAutomationByAutomationnameTriggerPost: ', $e->getMessage(), PHP_EOL;
 }
 ```
 
@@ -58,12 +60,13 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **name** | **string**|  | |
-| **contact_email** | **string**|  | |
+| **automation_name** | **string**| Name of the automation to start. | |
+| **contact_email** | **string**| Email address of the contact to enter into the automation. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-void (empty response body)
+[**\ElasticEmail\Model\Api5Envelope**](../Model/Api5Envelope.md)
 
 ### Authorization
 
@@ -72,21 +75,21 @@ void (empty response body)
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: Not defined
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
 [[Back to README]](../../README.md)
 
-## `campaignsByNameDelete()`
+## `campaignsByCampaignnameDelete()`
 
 ```php
-campaignsByNameDelete($name)
+campaignsByCampaignnameDelete($campaign_name, $x_elastic_email_impersonate_as): \ElasticEmail\Model\Api5Envelope
 ```
 
 Delete Campaign
 
-Delete the specific campaign.  This does not cancel in progress email, see Cancel In Progress. Required Access Level: ModifyCampaigns
+Deletes a campaign. It does not cancel email already in progress. Required Access Level: ModifyCampaigns
 
 ### Example
 
@@ -96,9 +99,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\CampaignsApi(
@@ -107,12 +110,14 @@ $apiInstance = new ElasticEmail\Api\CampaignsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$name = 'name_example'; // string | Name of Campaign to delete
+$campaign_name = 'campaign_name_example'; // string | Name of the campaign to delete.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $apiInstance->campaignsByNameDelete($name);
+    $result = $apiInstance->campaignsByCampaignnameDelete($campaign_name, $x_elastic_email_impersonate_as);
+    print_r($result);
 } catch (Exception $e) {
-    echo 'Exception when calling CampaignsApi->campaignsByNameDelete: ', $e->getMessage(), PHP_EOL;
+    echo 'Exception when calling CampaignsApi->campaignsByCampaignnameDelete: ', $e->getMessage(), PHP_EOL;
 }
 ```
 
@@ -120,11 +125,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **name** | **string**| Name of Campaign to delete | |
+| **campaign_name** | **string**| Name of the campaign to delete. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-void (empty response body)
+[**\ElasticEmail\Model\Api5Envelope**](../Model/Api5Envelope.md)
 
 ### Authorization
 
@@ -133,21 +139,21 @@ void (empty response body)
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: Not defined
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
 [[Back to README]](../../README.md)
 
-## `campaignsByNameGet()`
+## `campaignsByCampaignnameGet()`
 
 ```php
-campaignsByNameGet($name): \ElasticEmail\Model\Campaign
+campaignsByCampaignnameGet($campaign_name, $x_elastic_email_impersonate_as): \ElasticEmail\Model\CampaignDetailsApi5Envelope
 ```
 
 Load Campaign
 
-Returns the specified campaign details. Required Access Level: ViewCampaigns
+Returns a campaign definition by name. Required Access Level: ViewCampaigns
 
 ### Example
 
@@ -157,9 +163,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\CampaignsApi(
@@ -168,13 +174,14 @@ $apiInstance = new ElasticEmail\Api\CampaignsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$name = 'name_example'; // string | Name of Campaign to get
+$campaign_name = 'campaign_name_example'; // string | Name of the campaign to return.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->campaignsByNameGet($name);
+    $result = $apiInstance->campaignsByCampaignnameGet($campaign_name, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
-    echo 'Exception when calling CampaignsApi->campaignsByNameGet: ', $e->getMessage(), PHP_EOL;
+    echo 'Exception when calling CampaignsApi->campaignsByCampaignnameGet: ', $e->getMessage(), PHP_EOL;
 }
 ```
 
@@ -182,11 +189,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **name** | **string**| Name of Campaign to get | |
+| **campaign_name** | **string**| Name of the campaign to return. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\Campaign**](../Model/Campaign.md)
+[**\ElasticEmail\Model\CampaignDetailsApi5Envelope**](../Model/CampaignDetailsApi5Envelope.md)
 
 ### Authorization
 
@@ -195,21 +203,21 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
 [[Back to README]](../../README.md)
 
-## `campaignsByNamePausePut()`
+## `campaignsByCampaignnamePausePut()`
 
 ```php
-campaignsByNamePausePut($name)
+campaignsByCampaignnamePausePut($campaign_name, $x_elastic_email_impersonate_as): \ElasticEmail\Model\CampaignDetailsApi5Envelope
 ```
 
 Pause Campaign
 
-Pauses the specific campaign, cancelling emails that are waiting to be sent. Required Access Level: ModifyCampaigns
+Stops an Active, Processing or Sending campaign. When cancellation changes the campaign, it and its pending content become Cancelled. A future scheduled or recurring campaign remains Active and the response instructs the caller to update it to Paused instead. Required Access Level: ModifyCampaigns
 
 ### Example
 
@@ -219,9 +227,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\CampaignsApi(
@@ -230,12 +238,14 @@ $apiInstance = new ElasticEmail\Api\CampaignsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$name = 'name_example'; // string | Name of Campaign to pause
+$campaign_name = 'campaign_name_example'; // string | Name of the campaign to pause.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $apiInstance->campaignsByNamePausePut($name);
+    $result = $apiInstance->campaignsByCampaignnamePausePut($campaign_name, $x_elastic_email_impersonate_as);
+    print_r($result);
 } catch (Exception $e) {
-    echo 'Exception when calling CampaignsApi->campaignsByNamePausePut: ', $e->getMessage(), PHP_EOL;
+    echo 'Exception when calling CampaignsApi->campaignsByCampaignnamePausePut: ', $e->getMessage(), PHP_EOL;
 }
 ```
 
@@ -243,11 +253,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **name** | **string**| Name of Campaign to pause | |
+| **campaign_name** | **string**| Name of the campaign to pause. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-void (empty response body)
+[**\ElasticEmail\Model\CampaignDetailsApi5Envelope**](../Model/CampaignDetailsApi5Envelope.md)
 
 ### Authorization
 
@@ -256,21 +267,21 @@ void (empty response body)
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: Not defined
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
 [[Back to README]](../../README.md)
 
-## `campaignsByNamePut()`
+## `campaignsByCampaignnamePut()`
 
 ```php
-campaignsByNamePut($name, $campaign): \ElasticEmail\Model\Campaign
+campaignsByCampaignnamePut($campaign_name, $campaign_to_save, $x_elastic_email_impersonate_as): \ElasticEmail\Model\CampaignDetailsApi5Envelope
 ```
 
 Update Campaign
 
-Updates a previously added campaign.  Only Active and Paused campaigns can be updated. Required Access Level: ModifyCampaigns
+Replaces a Draft, Active or Paused campaign's definition. The name in the path identifies it and cannot be changed. Required Access Level: ModifyCampaigns
 
 ### Example
 
@@ -280,9 +291,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\CampaignsApi(
@@ -291,14 +302,15 @@ $apiInstance = new ElasticEmail\Api\CampaignsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$name = 'name_example'; // string | Name of Campaign to update
-$campaign = new \ElasticEmail\Model\Campaign(); // \ElasticEmail\Model\Campaign | JSON representation of a campaign
+$campaign_name = 'campaign_name_example'; // string | Name of the campaign to replace.
+$campaign_to_save = new \ElasticEmail\Model\CampaignToSave(); // \ElasticEmail\Model\CampaignToSave | Complete replacement definition.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->campaignsByNamePut($name, $campaign);
+    $result = $apiInstance->campaignsByCampaignnamePut($campaign_name, $campaign_to_save, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
-    echo 'Exception when calling CampaignsApi->campaignsByNamePut: ', $e->getMessage(), PHP_EOL;
+    echo 'Exception when calling CampaignsApi->campaignsByCampaignnamePut: ', $e->getMessage(), PHP_EOL;
 }
 ```
 
@@ -306,12 +318,13 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **name** | **string**| Name of Campaign to update | |
-| **campaign** | [**\ElasticEmail\Model\Campaign**](../Model/Campaign.md)| JSON representation of a campaign | |
+| **campaign_name** | **string**| Name of the campaign to replace. | |
+| **campaign_to_save** | [**\ElasticEmail\Model\CampaignToSave**](../Model/CampaignToSave.md)| Complete replacement definition. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\Campaign**](../Model/Campaign.md)
+[**\ElasticEmail\Model\CampaignDetailsApi5Envelope**](../Model/CampaignDetailsApi5Envelope.md)
 
 ### Authorization
 
@@ -320,7 +333,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: `application/json`
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -329,12 +342,12 @@ try {
 ## `campaignsGet()`
 
 ```php
-campaignsGet($search, $offset, $limit): \ElasticEmail\Model\Campaign[]
+campaignsGet($search, $limit, $offset, $x_elastic_email_impersonate_as): \ElasticEmail\Model\CampaignDetailsListApi5Envelope
 ```
 
-Load Campaigns
+List Campaigns
 
-Returns a list all of your campaigns. Limited to 1000 results. Required Access Level: ViewCampaigns
+Returns campaigns matching an optional name fragment. Follow page.next until has_more is false; unlike v4, this endpoint never silently cuts a list at one thousand records. Required Access Level: ViewCampaigns
 
 ### Example
 
@@ -344,9 +357,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\CampaignsApi(
@@ -355,12 +368,13 @@ $apiInstance = new ElasticEmail\Api\CampaignsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$search = 'search_example'; // string | Text fragment used for searching in Campaign name (using the 'contains' rule)
-$offset = 20; // int | How many items should be returned ahead.
-$limit = 100; // int | Maximum number of returned items.
+$search = 'search_example'; // string | Optional text fragment matched against campaign names.
+$limit = 50; // int | How many campaigns to return.
+$offset = 0; // int | How many campaigns to skip.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->campaignsGet($search, $offset, $limit);
+    $result = $apiInstance->campaignsGet($search, $limit, $offset, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling CampaignsApi->campaignsGet: ', $e->getMessage(), PHP_EOL;
@@ -371,13 +385,14 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **search** | **string**| Text fragment used for searching in Campaign name (using the &#39;contains&#39; rule) | [optional] |
-| **offset** | **int**| How many items should be returned ahead. | [optional] |
-| **limit** | **int**| Maximum number of returned items. | [optional] |
+| **search** | **string**| Optional text fragment matched against campaign names. | [optional] |
+| **limit** | **int**| How many campaigns to return. | [optional] [default to 50] |
+| **offset** | **int**| How many campaigns to skip. | [optional] [default to 0] |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\Campaign[]**](../Model/Campaign.md)
+[**\ElasticEmail\Model\CampaignDetailsListApi5Envelope**](../Model/CampaignDetailsListApi5Envelope.md)
 
 ### Authorization
 
@@ -386,7 +401,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -395,12 +410,12 @@ try {
 ## `campaignsPost()`
 
 ```php
-campaignsPost($campaign): \ElasticEmail\Model\Campaign
+campaignsPost($campaign_to_save, $x_elastic_email_impersonate_as): \ElasticEmail\Model\CampaignDetailsApi5Envelope
 ```
 
 Add Campaign
 
-Add a campaign for processing. Required Access Level: ModifyCampaigns
+Creates a campaign. An Active campaign can begin delivery immediately; create it as Draft or Paused when it needs review first. Required Access Level: ModifyCampaigns
 
 ### Example
 
@@ -410,9 +425,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 // Configure API key authorization: apikey
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', 'YOUR_API_KEY');
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 
 $apiInstance = new ElasticEmail\Api\CampaignsApi(
@@ -421,10 +436,11 @@ $apiInstance = new ElasticEmail\Api\CampaignsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$campaign = new \ElasticEmail\Model\Campaign(); // \ElasticEmail\Model\Campaign | JSON representation of a campaign
+$campaign_to_save = new \ElasticEmail\Model\CampaignToSave(); // \ElasticEmail\Model\CampaignToSave | Complete campaign definition.
+$x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example'; // string | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 
 try {
-    $result = $apiInstance->campaignsPost($campaign);
+    $result = $apiInstance->campaignsPost($campaign_to_save, $x_elastic_email_impersonate_as);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling CampaignsApi->campaignsPost: ', $e->getMessage(), PHP_EOL;
@@ -435,11 +451,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **campaign** | [**\ElasticEmail\Model\Campaign**](../Model/Campaign.md)| JSON representation of a campaign | |
+| **campaign_to_save** | [**\ElasticEmail\Model\CampaignToSave**](../Model/CampaignToSave.md)| Complete campaign definition. | |
+| **x_elastic_email_impersonate_as** | **string**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**\ElasticEmail\Model\Campaign**](../Model/Campaign.md)
+[**\ElasticEmail\Model\CampaignDetailsApi5Envelope**](../Model/CampaignDetailsApi5Envelope.md)
 
 ### Authorization
 
@@ -448,7 +465,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: `application/json`
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)

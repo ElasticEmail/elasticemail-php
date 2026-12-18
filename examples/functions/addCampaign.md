@@ -26,7 +26,7 @@ $apiKey = getenv('ELASTICEMAIL_API_KEY');
 if (!$apiKey) {
     throw new RuntimeException('Set the ELASTICEMAIL_API_KEY environment variable');
 }
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', $apiKey);
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', $apiKey);
 ```
 
 Get client instance:
@@ -44,17 +44,18 @@ Create an example campaign object:
 - Conent: define your message details
 - Status: define status in which campaign should be created
 
-> Find out more by checking our API's documentation: https://elasticemail.com/developers/api-documentation/rest-api#operation/campaignsPost
+> Find out more by checking our API's documentation: https://docs.elasticemail.com/docs/api-reference/v5/campaigns/add-campaign
 
 ```php
-$campaign = new \ElasticEmail\Model\Campaign([
+$campaign = new \ElasticEmail\Model\CampaignToSave([
     "name" => "My Campaign",
-    "recipients" => new \ElasticEmail\Model\CampaignRecipient([
+    "status" => "Draft",
+    "recipients" => new \ElasticEmail\Model\CampaignRecipients([
             "list_names" => ["My Contacts 1"]
     ]),
     "content" => [
-        new \ElasticEmail\Model\CampaignTemplate([
-            "poolname" => "My Custom Pool",
+        new \ElasticEmail\Model\CampaignContent([
+            "pool_name" => "My Custom Pool",
             "from" => "email@domain.com",
             "reply_to" => "email@domain.com",
             "subject" => "Hello",
@@ -81,21 +82,22 @@ if (!$apiKey) {
     throw new RuntimeException('Set the ELASTICEMAIL_API_KEY environment variable');
 }
 
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', $apiKey);
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', $apiKey);
 
 $apiInstance = new ElasticEmail\Api\CampaignsApi(
     new GuzzleHttp\Client(),
     $config
 );
 
-$campaign = new \ElasticEmail\Model\Campaign([
+$campaign = new \ElasticEmail\Model\CampaignToSave([
     "name" => "My Campaign",
-    "recipients" => new \ElasticEmail\Model\CampaignRecipient([
+    "status" => "Draft",
+    "recipients" => new \ElasticEmail\Model\CampaignRecipients([
             "list_names" => ["My Contacts 1"]
     ]),
     "content" => [
-        new \ElasticEmail\Model\CampaignTemplate([
-            "poolname" => "My Custom Pool",
+        new \ElasticEmail\Model\CampaignContent([
+            "pool_name" => "My Custom Pool",
             "from" => "email@domain.com",
             "reply_to" => "email@domain.com",
             "subject" => "Hello",
@@ -106,8 +108,8 @@ $campaign = new \ElasticEmail\Model\Campaign([
 
 try {
     $response = $apiInstance->campaignsPost($campaign);
-} catch (Exception $e) {
-    echo 'Exception when calling CampaignsApi->campaignsPost: ', $e->getMessage(), PHP_EOL;
+} catch (ElasticEmail\ApiException $e) {
+    echo 'Exception when calling CampaignsApi->campaignsPost: ', $e->getCode(), ' ', $e->getResponseObject()?->getCode() ?? $e->getMessage(), PHP_EOL;
 }
 
 ```

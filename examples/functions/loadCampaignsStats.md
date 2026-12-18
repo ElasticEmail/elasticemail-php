@@ -24,7 +24,7 @@ $apiKey = getenv('ELASTICEMAIL_API_KEY');
 if (!$apiKey) {
     throw new RuntimeException('Set the ELASTICEMAIL_API_KEY environment variable');
 }
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', $apiKey);
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', $apiKey);
 ```
 
 Create an instance of StatisticsApi that will be used to get basic send statistics.
@@ -36,10 +36,12 @@ $apiInstance = new ElasticEmail\Api\CampaignsApi(
 );
 ```
 
-> Find out more by checking our API's documentation: https://elasticemail.com/developers/api-documentation/rest-api#operation/statisticsCampaignsByNameGet
+> Find out more by checking our API's documentation: https://docs.elasticemail.com/docs/api-reference/v5/statistics/list-campaign-statistics
 
 ```php
-$response = $apiInstance->campaignsGet();
+$limit = 100;
+$offset = 20;
+$response = $apiInstance->statisticsCampaignsGet($limit, $offset);
 ```
 
 ## The whole code to copy and paste:
@@ -52,17 +54,19 @@ if (!$apiKey) {
     throw new RuntimeException('Set the ELASTICEMAIL_API_KEY environment variable');
 }
 
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', $apiKey);
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', $apiKey);
 
-$apiInstance = new ElasticEmail\Api\CampaignsApi(
+$apiInstance = new ElasticEmail\Api\StatisticsApi(
     new GuzzleHttp\Client(),
     $config
 );
 
+$limit = 100;
+$offset = 20;
+
 try {
-    $response = $apiInstance->campaignsGet();
-} catch (Exception $e) {
-    echo 'Exception when calling CampaignsApi->campaignsGet: ', $e->getMessage(), PHP_EOL;
-}echo 'Exception when calling CampaignsApi->campaignsGet: ', $e->getMessage(), PHP_EOL;
+    $response = $apiInstance->statisticsCampaignsGet($limit, $offset);
+} catch (ElasticEmail\ApiException $e) {
+    echo 'Exception when calling StatisticsApi->statisticsCampaignsGet: ', $e->getCode(), ' ', $e->getResponseObject()?->getCode() ?? $e->getMessage(), PHP_EOL;
 }
 ```

@@ -1,7 +1,7 @@
 <?php
 /*
 * API Docs
-* https://elasticemail.com/developers/api-documentation/rest-api#operation/contactsDeletePost
+* https://docs.elasticemail.com/docs/api-reference/v5/contacts/delete-contacts
 *
 * Snippets
 * https://github.com/ElasticEmail/elasticemail-php
@@ -14,9 +14,9 @@ if (!$apiKey) {
     throw new RuntimeException('Set the ELASTICEMAIL_API_KEY environment variable');
 }
 
-$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-ElasticEmail-ApiKey', $apiKey);
+$config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKey('X-Auth-Token', $apiKey);
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-ElasticEmail-ApiKey', 'Bearer');
+// $config = ElasticEmail\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-Auth-Token', 'Bearer');
 
 $apiInstance = new ElasticEmail\Api\ContactsApi(
     // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
@@ -25,13 +25,13 @@ $apiInstance = new ElasticEmail\Api\ContactsApi(
     $config
 );
 
-$emails_payload = new \ElasticEmail\Model\EmailsPayload([
+$emails_payload = new \ElasticEmail\Model\ContactSelectionByEmails([
     "emails" => ["johnsmith@domain.com", "johndoe@domain.com"]
-]); // Provide either rule or a list of emails, not both.
+]); // To delete the contacts that match a rule instead, use contactsDeleteByRulePost.
 
 try {
     $apiInstance->contactsDeletePost($emails_payload);
     echo 'Contacts deleted', PHP_EOL;
-} catch (Exception $e) {
-    echo 'Exception when calling ContactsApi->contactsDeletePost: ', $e->getMessage(), PHP_EOL;
+} catch (ElasticEmail\ApiException $e) {
+    echo 'Exception when calling ContactsApi->contactsDeletePost: ', $e->getCode(), ' ', $e->getResponseObject()?->getCode() ?? $e->getMessage(), PHP_EOL;
 }
